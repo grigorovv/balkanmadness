@@ -105,7 +105,12 @@ img { display: block; }
 .events { padding: 80px 24px 100px; background: var(--bg-alt) var(--grain) 0 0/128px; border-top: 1px solid rgba(255,255,255,.06); }
 .upcoming { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); background: var(--bg); border: 1px solid rgba(224,51,63,.4); border-radius: 4px; overflow: hidden; cursor: pointer; transition: border-color .25s; margin-bottom: 24px; }
 .upcoming:hover { border-color: var(--red); }
-.upcoming__poster { aspect-ratio: 4/5; max-height: 560px; background: #000 center/cover no-repeat; }
+/* Event photos are never cropped: shown whole, with a blurred copy filling any space around them.
+   Made for 3:4 (1080x1440); other shapes fit too. */
+.photo { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000 center/cover no-repeat; }
+.photo::before { content: ''; position: absolute; inset: -32px; background: inherit; filter: blur(20px) brightness(.45); }
+.photo img { position: relative; width: 100%; height: 100%; object-fit: contain; }
+.upcoming__poster img { height: auto; max-height: 600px; }
 .upcoming__body { padding: 40px; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
 .upcoming__date { font-size: 15px; color: var(--red); font-weight: 600; letter-spacing: 1px; }
 .upcoming__title { font-family: var(--display); font-size: clamp(40px,5vw,64px); letter-spacing: 1px; color: var(--ink-strong); line-height: .95; }
@@ -118,7 +123,7 @@ img { display: block; }
 .past-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
 .card { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; cursor: pointer; transition: border-color .25s, transform .25s; }
 .card:hover { border-color: var(--red); transform: translateY(-4px); }
-.card__poster { position: relative; aspect-ratio: 16/10; background: #000 center/cover no-repeat; }
+.card__poster { position: relative; aspect-ratio: 3/4; }
 .card__poster .tag { position: absolute; top: 14px; left: 14px; }
 .card__body { padding: 22px 22px 26px; }
 .card__date { font-size: 13px; color: var(--red); font-weight: 600; letter-spacing: .5px; margin-bottom: 8px; }
@@ -131,11 +136,11 @@ img { display: block; }
 .modal__card { position: relative; width: 100%; max-width: 1000px; background: var(--bg); border: 1px solid rgba(255,255,255,.1); border-radius: 4px; overflow: hidden; }
 .modal__close { position: absolute; top: 16px; right: 16px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(10,10,10,.7); color: var(--ink); font-size: 20px; cursor: pointer; }
 .modal__close:hover { border-color: var(--red); color: var(--red); }
-.modal__poster { height: 70vh; background: #000 center/contain no-repeat; }
-.gallery { position: relative; }
+.modal__poster { height: 70vh; background-color: #000; }
+.gallery { position: relative; padding-bottom: 32px; }  /* room for the dots under the photo */
 .gallery__track { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
 .gallery__track::-webkit-scrollbar { display: none; }
-.gallery__slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; background: #000 center/contain no-repeat; }
+.gallery__slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; background-color: #000; }
 .gallery__slide video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
 .gallery__slide.is-paused:has(video)::after { content: ''; position: absolute; top: 50%; left: 50%; width: 72px; height: 72px; margin: -36px; border-radius: 50%; background: rgba(10,10,10,.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/44px no-repeat; pointer-events: none; }
 .gallery__sound { position: absolute; left: 16px; bottom: 16px; height: 36px; padding: 0 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(10,10,10,.7); color: #fff; font: 600 11px var(--sans); letter-spacing: 1px; cursor: pointer; }
@@ -143,7 +148,7 @@ img { display: block; }
 .gallery__arrow--next { left: auto; right: 16px; }
 .gallery__arrow:hover { border-color: var(--red); }
 .gallery__arrow:disabled { opacity: 0; pointer-events: none; }
-.gallery__dots { position: absolute; left: 50%; bottom: 8px; display: flex; transform: translateX(-50%); }
+.gallery__dots { position: absolute; left: 50%; bottom: 0; display: flex; transform: translateX(-50%); }
 .gallery__dots button { width: 22px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
 .gallery__dots button::before { content: ''; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: rgba(255,255,255,.5); box-shadow: 0 0 4px rgba(0,0,0,.8); transition: background .2s, transform .2s; }
 .gallery__dots [aria-current=true]::before { background: var(--red); transform: scale(1.3); }
@@ -248,7 +253,6 @@ button.btn--outline { background: none; color: var(--ink); font-family: inherit;
 .tickets .container { width: 100%; flex: 1; }
 .tickets .footer { width: 100%; }
 .ticket { grid-template-columns: 380px 1fr; cursor: default; }
-.ticket .upcoming__poster { width: 100%; }
 .ticket__soon { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; color: var(--ink-muted); }
 .upcoming__title { margin: 0; font-weight: 400; }
 .tickets__empty { padding: 48px 0; text-align: center; }
@@ -306,12 +310,29 @@ button.btn--outline { background: none; color: var(--ink); font-family: inherit;
   .nav__links a:nth-child(4) { --i: 3; }
   .tickets { padding-top: 124px; }
   .ticket { grid-template-columns: 1fr; }
-  .ticket .upcoming__poster { aspect-ratio: 16/10; }
+  /* One card per row: each photo keeps its own shape */
+  .upcoming__poster img, .card__poster img, .modal__poster.photo img { height: auto; max-height: none; }
+  .upcoming__poster img { max-height: 620px; }   /* small tablets */
+  .card__poster { aspect-ratio: auto; }
   .ticket .upcoming__body { gap: 12px; }
   .ticket .btn { width: 100%; text-align: center; }
   .upcoming__body { padding: 28px 22px; }
+  /* Main event card: photo fading into the card, title over the fade, pill buttons */
+  .upcoming:not(.ticket) { grid-template-columns: 1fr; background: #141414 var(--grain) 0 0/128px; border-color: rgba(255,255,255,.1); border-radius: 28px; }
+  .upcoming:not(.ticket) .upcoming__poster { background: none !important;
+    -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+  .upcoming:not(.ticket) .upcoming__body { position: relative; margin-top: -44px; padding: 0 26px 32px; justify-content: flex-start; gap: 10px; }
+  .upcoming:not(.ticket) .upcoming__title { order: -1; margin-bottom: 6px; font-size: clamp(46px,13vw,60px); text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+  .upcoming:not(.ticket) .upcoming__date { letter-spacing: .3px; }
+  .upcoming:not(.ticket) .upcoming__lineup { display: none; }   /* shown under Details */
+  .upcoming:not(.ticket) .body { margin-top: 6px; line-height: 1.6; color: #a9a6a4; }
+  .upcoming:not(.ticket) .upcoming__actions { flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 18px; }
+  .upcoming:not(.ticket) .btn { padding: 18px 30px; border: 0; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: 1px; line-height: 1.2; box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+  .upcoming:not(.ticket) .btn--red { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 24px rgba(224,51,63,.35); }
+  .upcoming:not(.ticket) .btn--outline { background: linear-gradient(#3a3a3a, #262626); color: #fff; }
   .modal__body { padding: 24px 22px 30px; }
-  .modal__poster { height: 50vh; }
+  .modal__poster { height: min(66vh, 120vw); }
+  .modal__poster.photo { height: auto; }
   .table-pop__card { top: auto !important; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px !important; right: 12px; width: auto; max-height: calc(100% - 76px); padding: 0 18px 22px; }
   .table-pop__head { margin: 0 -18px 12px; padding: 18px 18px 12px; }
   .plan-wrap { padding: 6px; }

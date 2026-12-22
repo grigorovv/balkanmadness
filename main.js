@@ -96,8 +96,6 @@
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
-  grow.prepare([...document.querySelectorAll('.upcoming__poster, .card__poster')]);
-
   // ---- Contact form (placeholder — not connected to a backend) ----
   $('contactForm').addEventListener('submit', (e) => {
     e.preventDefault();

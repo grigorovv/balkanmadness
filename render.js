@@ -21,7 +21,7 @@ window.BM = (function () {
       dateLong = `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}${ev.time ? ', ' + ev.time : ''}`;
     }
     const upcoming = !!key && key >= todayKey();
-    return { ...ev, key, date, dateLong, upcoming, tag: upcoming ? 'UPCOMING' : ev.tag, pos: ev.pos || 'center' };
+    return { ...ev, key, date, dateLong, upcoming, tag: upcoming ? 'UPCOMING' : ev.tag };
   }
   // Upcoming soonest first, then past newest first.
   function prepareEvents(list) {
@@ -30,6 +30,10 @@ window.BM = (function () {
   }
 
   const bg = (src, img) => `background-image:url('${esc(img(src))}')`;
+  // An event photo, always shown whole whatever its shape (3:4, square, wide). styles.css fills any space
+  // left around it with a blurred copy, which it takes from the background image set here.
+  const photoHTML = (cls, src, alt, img, inner = '') =>
+    `<div class="${cls} photo"${src ? ` style="${bg(src, img)}"` : ''}>${src ? `<img src="${esc(img(src))}" alt="${esc(alt)}" decoding="sync">` : ''}${inner}</div>`;
 
   function heroSlidesHTML(images, img = siteImg) {
     return images.map((src, i) =>
@@ -59,7 +63,7 @@ window.BM = (function () {
 
   function upcomingHTML(ev, idx, img = siteImg) {
     return `<div class="upcoming" data-idx="${idx}">
-          <div class="upcoming__poster" role="img" aria-label="${esc(ev.name)}" style="${bg(ev.image, img)};background-position:${esc(ev.pos)}"></div>
+          ${photoHTML('upcoming__poster', ev.image, ev.name, img)}
           <div class="upcoming__body">
             <div class="upcoming__date">${esc(ev.dateLong)}</div>
             <div class="upcoming__title">${esc(ev.name)}</div>
@@ -67,7 +71,7 @@ window.BM = (function () {
             ${ev.lineup ? `<div class="upcoming__lineup">Line-up: ${esc(ev.lineup)}</div>` : ''}
             <p class="body">${esc(ev.description)}</p>
             <div class="upcoming__actions">
-              ${ev.tickets ? `<a class="btn btn--red" href="${esc(ev.tickets)}" target="_blank" rel="noopener" data-stop>GET TICKETS</a>` : ''}
+              ${ev.tickets ? `<a class="btn btn--red" href="${esc(ev.tickets)}" target="_blank" rel="noopener" data-stop>BUY TICKETS</a>` : ''}
               <span class="btn btn--outline">DETAILS</span>
             </div>
           </div>
@@ -76,7 +80,7 @@ window.BM = (function () {
 
   function cardHTML(ev, idx, img = siteImg) {
     return `<div class="card" data-idx="${idx}">
-          <div class="card__poster" role="img" aria-label="${esc(ev.name)}" style="${bg(ev.image, img)};background-position:${esc(ev.pos)}"><div class="tag">${esc(ev.tag)}</div></div>
+          ${photoHTML('card__poster', ev.image, ev.name, img, `<div class="tag">${esc(ev.tag)}</div>`)}
           <div class="card__body"><div class="card__date">${esc(ev.date)}</div><div class="card__title">${esc(ev.name)}</div><div class="card__venue">${esc(ev.venueShort)}</div></div>
         </div>`;
   }
@@ -84,7 +88,7 @@ window.BM = (function () {
   // One event on the Tickets page.
   function ticketHTML(ev, img = siteImg) {
     return `<article class="upcoming ticket">
-          <div class="upcoming__poster" role="img" aria-label="${esc(ev.name)}" style="${bg(ev.image, img)};background-position:${esc(ev.pos)}"></div>
+          ${photoHTML('upcoming__poster', ev.image, ev.name, img)}
           <div class="upcoming__body">
             <div class="upcoming__date">${esc(ev.dateLong)}</div>
             <h2 class="upcoming__title">${esc(ev.name)}</h2>
@@ -179,10 +183,10 @@ window.BM = (function () {
   const isVideo = (path) => /\.(mp4|m4v|mov|webm)$/i.test(path);
   function galleryHTML(ev, img) {
     const files = [ev.image, ...(ev.media || []).map((m) => m && m.file)].filter(Boolean);
-    if (files.length < 2) return `<div class="modal__poster" style="${bg(ev.image, img)}"></div>`;
+    if (files.length < 2) return photoHTML('modal__poster', ev.image, ev.name, img);
     const slide = (f, i) => (isVideo(f)
       ? `<div class="gallery__slide is-paused"><video src="${esc(img(f))}" muted loop playsinline preload="metadata" aria-label="${esc(ev.name)}, video ${i + 1}"></video><button type="button" class="gallery__sound" data-sound>SOUND ON</button></div>`
-      : `<div class="gallery__slide" role="img" aria-label="${esc(ev.name)}, photo ${i + 1}" style="${bg(f, img)}"></div>`);
+      : photoHTML('gallery__slide', f, `${ev.name}, photo ${i + 1}`, img));
     return `<div class="gallery" data-gallery>
         <div class="gallery__track modal__poster" tabindex="0" role="group" aria-label="Photos and videos">${files.map(slide).join('')}</div>
         <button type="button" class="gallery__arrow" data-prev aria-label="Previous">&#8249;</button>
@@ -206,7 +210,7 @@ window.BM = (function () {
         <div class="modal__meta">${meta('DATE', ev.dateLong)}${where}${meta('LINE-UP', ev.lineup)}${meta('HOSTED BY', ev.hosts)}</div>
         <p class="body">${esc(ev.description)}</p>
         <div class="modal__actions">
-          ${ev.tickets ? `<a class="btn btn--red btn--solid btn--sm" href="${esc(ev.tickets)}" target="_blank" rel="noopener">GET TICKETS</a>` : ''}
+          ${ev.tickets ? `<a class="btn btn--red btn--solid btn--sm" href="${esc(ev.tickets)}" target="_blank" rel="noopener">BUY TICKETS</a>` : ''}
           ${reserve ? '<button type="button" class="btn btn--outline btn--sm" data-goto-reserve>RESERVE A TABLE</button>' : ''}
           ${ev.fb ? `<a class="btn btn--outline-red btn--sm" href="${esc(ev.fb)}" target="_blank" rel="noopener">VIEW ON FACEBOOK</a>` : ''}
         </div>

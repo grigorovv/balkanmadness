@@ -36,7 +36,7 @@ collections:
       - { label: Event name, name: name, widget: string, hint: "Shown in capitals on the site, e.g. STUDENTS WELCOME NIGHT" }
       - { label: Date, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false, picker_utc: true }
       - { label: Time, name: time, widget: string, required: false, hint: "e.g. 23:00–04:00 · from 23:00 · 20:00–23:00 (doors 19:00)" }
-      - { label: Poster, name: image, widget: image, choose_url: false, hint: "JPG or WebP, ideally under 500 KB. Check the crop in the preview on the right." }
+      - { label: Poster, name: image, widget: image, choose_url: false, hint: "Best size: 1080 x 1440 (3:4, like Instagram). JPG or WebP, ideally under 500 KB. Photos are always shown whole, never cropped." }
       - label: More photos and videos
         name: media
         widget: list
@@ -46,19 +46,6 @@ collections:
         hint: "Turns the picture in the event card into a slider: the poster first, then these in this order. Drag to reorder."
         fields:
           - { label: Photo or video, name: file, widget: file, choose_url: false, hint: "Photos: JPG or WebP. Videos: MP4, ideally under 20 MB and 30 seconds. Videos play without sound until someone turns it on." }
-      - label: Poster crop
-        name: pos
-        widget: select
-        default: center
-        hint: Which part of the poster stays visible on the cards
-        options:
-          - { label: Center, value: center }
-          - { label: Top, value: top }
-          - { label: Upper middle, value: center 35% }
-          - { label: Just above center, value: center 40% }
-          - { label: Bottom, value: bottom }
-          - { label: Left, value: left center }
-          - { label: Right, value: right center }
       - { label: Type (label on past events), name: tag, widget: select, options: [PARTY, CONCERT, FESTIVAL], default: PARTY }
       - { label: Club, name: club, widget: relation, required: false, collection: venues, value_field: "{{slug}}", search_fields: [name, address], display_fields: [name], hint: "Adds the map and directions to the event card, and the 3D view and table map if the club has a floor plan. Clubs are managed under Clubs." }
       - { label: Table reservations open, name: reservations, widget: boolean, required: false, default: false, hint: "Lets visitors reserve a table. Needs a club with tables." }
@@ -67,7 +54,7 @@ collections:
       - { label: Line-up, name: lineup, widget: string, required: false }
       - { label: Hosted by, name: hosts, widget: string, required: false }
       - { label: Description, name: description, widget: text }
-      - { label: Ticket link, name: tickets, widget: string, required: false, hint: "The seller's page for this event (e.g. Weeztix). Opens from BUY TICKETS on the Tickets page and GET TICKETS on the home page. Leave empty if tickets are not on sale yet." }
+      - { label: Ticket link, name: tickets, widget: string, required: false, hint: "The seller's page for this event (e.g. Weeztix). Opens from the BUY TICKETS buttons. Leave empty if tickets are not on sale yet." }
       - { label: Facebook event link, name: fb, widget: string, required: false }
 
   - name: venues

@@ -13,21 +13,11 @@ window.BMGrow = function (modal, card) {
     return r.width > 0 && r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight;
   };
 
-  // Real size of a picture. The cards on the page already show it, so it is normally in the cache.
-  const pictures = new Map();
-  function picture(url) {
-    if (!pictures.has(url)) { const im = new Image(); im.src = url; pictures.set(url, im); }
-    const im = pictures.get(url);
-    return im.complete && im.naturalWidth ? { w: im.naturalWidth, h: im.naturalHeight } : null;
-  }
-  const urlOf = (el) => (getComputedStyle(el).backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1];
-
-  // Where the whole picture lies on screen when shown as a background ("cover" crops it, "contain" fits it).
-  function pictureRect(el, size, fit) {
+  // Where the whole picture lies on screen: it is always fitted inside its box, never cropped.
+  function pictureRect(el, size) {
     const r = el.getBoundingClientRect();
-    const k = Math[fit === 'cover' ? 'max' : 'min'](r.width / size.w, r.height / size.h);
-    const [px, py] = fit === 'cover' ? getComputedStyle(el).backgroundPosition.split(' ').map((v) => parseFloat(v) / 100) : [0.5, 0.5];
-    return { left: r.left + (r.width - size.w * k) * px, top: r.top + (r.height - size.h * k) * py, width: size.w * k };
+    const k = Math.min(r.width / size.w, r.height / size.h);
+    return { left: r.left + (r.width - size.w * k) / 2, top: r.top + (r.height - size.h * k) / 2, width: size.w * k };
   }
 
   // Artist cards: the photo has the same 4:5 crop in both cards.
@@ -49,16 +39,17 @@ window.BMGrow = function (modal, card) {
     };
   }
 
-  // Event cards: the poster is cropped on the page and shown whole in the info card.
+  // Event cards: the poster is shown whole in both.
   function eventParts() {
-    const small = source.querySelector('.upcoming__poster, .card__poster'), big = card.querySelector('.modal__poster');
-    const from = source.getBoundingClientRect(), full = card.getBoundingClientRect(), b = big.getBoundingClientRect();
+    const small = source.querySelector('.photo img'), big = card.querySelector('.modal__poster img');
+    const size = small && big && small.naturalWidth ? { w: small.naturalWidth, h: small.naturalHeight } : null;
+    if (size) big.style.aspectRatio = `${size.w}/${size.h}`;   // right height at once, even if it is still loading
+    const from = source.getBoundingClientRect(), full = card.getBoundingClientRect(), b = (big || card).getBoundingClientRect();
     const seenTop = Math.max(0, -full.top), seenBottom = Math.max(0, full.bottom - window.innerHeight);
-    const size = picture(urlOf(small));
     let a = { left: full.left, top: full.top + seenTop, width: full.width }, to = from;
     // Scrolled past the poster, or slid to another photo: shrink the part that is on screen instead
-    if (size && b.bottom > 80 && Math.abs(b.left - full.left) < 8) { a = pictureRect(big, size, 'contain'); to = pictureRect(small, size, 'cover'); }
-    const scale = to.width / a.width;
+    if (size && b.bottom > 80 && Math.abs(b.left - full.left) < 8) { a = pictureRect(big, size); to = pictureRect(small, size); }
+    const scale = to.width / a.width, radius = parseFloat(getComputedStyle(source).borderTopLeftRadius) || 0;
     const x = to.left - full.left - (a.left - full.left) * scale, y = to.top - full.top - (a.top - full.top) * scale;
     // The clicked card's area, in the info card's own coordinates
     const left = (from.left - full.left - x) / scale, top = (from.top - full.top - y) / scale;
@@ -76,7 +67,7 @@ window.BMGrow = function (modal, card) {
     return {
       ghost,
       move: `translate(${x}px, ${y}px) scale(${scale})`,
-      start: `inset(${top}px ${full.width - left - from.width / scale}px ${full.height - top - from.height / scale}px ${left}px round ${4 / scale}px)`,
+      start: `inset(${top}px ${full.width - left - from.width / scale}px ${full.height - top - from.height / scale}px ${left}px round ${radius / scale}px)`,
       // Only as far as the screen reaches: the rest of a long card would make the edge race away
       end: `inset(${seenTop}px 0px ${seenBottom}px 0px round 4px)`,
       photos: [],
@@ -113,8 +104,6 @@ window.BMGrow = function (modal, card) {
   }
 
   return {
-    // Lets the first click start without waiting for the picture's size.
-    prepare(els) { els.forEach((el) => picture(urlOf(el))); },
     // Call after the pop-up is filled and visible. `ready` runs when the card has arrived.
     open(el, ready = () => {}) {
       source = el;
