@@ -103,6 +103,13 @@ img { display: block; }
 
 /* Events */
 .events { padding: 80px 24px 100px; background: var(--bg-alt) var(--grain) 0 0/128px; border-top: 1px solid rgba(255,255,255,.06); }
+.ticker { margin: 0 -24px 32px; padding: 14px 0 10px; overflow: hidden; border: solid rgba(255,255,255,.08); border-width: 1px 0; }
+.ticker__track { display: flex; width: max-content; animation: ticker 45s linear infinite; }
+.ticker span { display: flex; align-items: center; flex: none; font-family: var(--display); font-size: clamp(44px,5vw,64px); line-height: 1; letter-spacing: 2px; color: var(--ink-strong); }
+.ticker span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px var(--red); }
+.ticker span::after { content: ''; width: 9px; height: 9px; margin: 0 26px 5px; border-radius: 50%; background: var(--red); }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
 .upcoming { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); background: var(--bg); border: 1px solid rgba(224,51,63,.4); border-radius: 4px; overflow: hidden; cursor: pointer; transition: border-color .25s; margin-bottom: 24px; }
 .upcoming:hover { border-color: var(--red); }
 /* Event photos are never cropped: shown whole, with a blurred copy filling any space around them.

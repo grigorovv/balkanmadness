@@ -88,7 +88,7 @@ Open http://localhost:8080/admin/ and click Login (no password locally).
    - With only a few artists, the same artist can be on screen twice on wide monitors, because the row repeats to fill the width.
    - Dessita and Andrea have no photos yet, so they show a red patterned card. Add photos in /admin, under Artists.
 5. **Events** (`#events`, background `#050505`)
-   - **Upcoming:** large featured card (poster plus details, BUY TICKETS and DETAILS buttons). Any event dated today or later appears here, decided automatically.
+   - **Upcoming:** a sliding band repeating the word UPCOMING, then a large featured card (poster plus details, BUY TICKETS and DETAILS buttons). Any event dated today or later appears here, decided automatically.
    - **Past events:** responsive grid (`minmax(300px, 1fr)`) of cards showing the whole poster (made for 3:4, 1080x1440; other shapes get a blurred copy around them), tag, date, name and venue. Hover lifts the card 4px and turns the border red.
    - **Clicking any card opens the modal:** full poster (contain-fit, 70vh), tag, title, WHEN / WHERE / LINE-UP / HOSTED BY, description, BUY TICKETS and VIEW ON FACEBOOK (each shown only if its link is set). Close with the × button, a click on the backdrop, or Esc. Page scroll is locked while it's open.
 6. **Contact** (`#contact`): email, phone, address, Instagram and Facebook icons, and a form with name, email and message. The form is **not connected to anything yet**: it only shows "SENT!" for 2 s.
