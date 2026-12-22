@@ -2,3 +2,4 @@
 node_modules/
 .claude/
 content/events.json
+content/venues.json

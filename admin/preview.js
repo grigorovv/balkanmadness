@@ -32,6 +32,24 @@
   const html = (s) => h('div', { dangerouslySetInnerHTML: { __html: s } });
   const note = (live, text) => `<div class="pv-note"><span class="pv-dot${live ? ' pv-dot--live' : ''}"></span><span>${text}</span></div>`;
 
+  // Clubs as last saved, so event previews can show their club's map and tables.
+  let clubs = [];
+  fetch('/content/venues.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { clubs = d.venues || []; }).catch(() => {});
+
+  // ---- Club: floor plan and directions ----
+  CMS.registerPreviewTemplate('venues', createClass({
+    render() {
+      const club = this.props.entry.get('data').toJS();
+      const n = BM.tablesOf(club).length, plan = BM.hasLayout(club);
+      return html(`${note(plan, plan ? `<b>${n} table${n === 1 ? '' : 's'}</b> · the 3D view is built from this floor plan` : 'No floor plan yet · events here show the map and directions only')}
+        <section class="section events"><div class="container"><div class="modal__card pv-modal"><div class="modal__body">
+          <div class="modal__title">${esc(club.name)}</div>
+          ${plan ? BM.floorPlanHTML(club) : ''}
+          ${BM.directionsHTML(club)}
+        </div></div></div></section>`);
+    },
+  }));
+
   // ---- Event: the card exactly as on the site + the pop-up visitors get when they click it ----
   CMS.registerPreviewTemplate('events', createClass({
     render() {
@@ -51,7 +69,7 @@
             <div class="eyebrow eyebrow--left">${ev.upcoming ? 'UPCOMING' : 'PAST EVENTS'}</div>
             ${card}
             <div class="eyebrow eyebrow--left pv-label">POP-UP WHEN CLICKED</div>
-            <div class="modal__card pv-modal">${BM.modalHTML(ev, img)}</div>
+            <div class="modal__card pv-modal">${BM.modalHTML(ev, img, clubs.find((c) => c.id === ev.club))}</div>
             ${ev.upcoming ? `<div class="eyebrow eyebrow--left pv-label">ON THE TICKETS PAGE</div>${BM.ticketHTML(ev, img)}` : ''}
           </div>
         </section>`);

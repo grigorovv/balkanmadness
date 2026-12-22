@@ -139,6 +139,67 @@ img { display: block; }
 .modal__body .body { margin: 0 0 28px; max-width: 700px; }
 .modal__actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
+.modal__actions .btn--outline { padding: 12px 28px; }
+button.btn--outline { background: none; color: var(--ink); font-family: inherit; cursor: pointer; }
+
+/* Club sections in the event pop-up: 3D view, reservations, directions */
+.club { margin-top: 44px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: 20px; }
+.club__title { margin: 0 0 18px; font-family: var(--display); font-weight: 400; font-size: 32px; letter-spacing: 1px; line-height: 1; color: var(--ink-strong); }
+.club__hint { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.club__address { margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: var(--ink-body); }
+.club-map { display: block; width: 100%; height: 320px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 4px; filter: invert(.92) hue-rotate(180deg) saturate(.6); }
+.club-3d__view { position: relative; display: flex; align-items: center; justify-content: center; height: 420px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: radial-gradient(ellipse at 50% 20%, rgba(224,51,63,.28), transparent 65%), #0d0a0b; color: var(--ink-muted); font-size: 14px; }
+.club-3d__view canvas { position: absolute; inset: 0; display: block; cursor: grab; }
+.club-3d__view canvas:active { cursor: grabbing; }
+
+.plan-wrap { padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: #0d0b0b; }
+.plan { display: block; width: 100%; max-height: 560px; }
+.plan text { fill: var(--ink-muted); font: 600 .55px var(--sans); letter-spacing: .06px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.plan__room { fill: #131111; stroke: rgba(255,255,255,.25); stroke-width: .08; }
+.plan__item rect { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.14); stroke-width: .04; }
+.plan__item--stage rect { fill: rgba(224,51,63,.22); stroke: rgba(224,51,63,.6); }
+.plan__item--dancefloor rect { fill: none; stroke-dasharray: .3 .25; }
+.plan__item--entrance rect { fill: rgba(255,255,255,.3); stroke: none; }
+.plan__item--entrance text { transform: translateY(-.75px); }
+.plan__hit { fill: transparent; }
+.plan__table .plan__shape { fill: #262222; stroke: var(--ink); stroke-width: .07; transition: fill .2s; }
+.plan__table text { fill: var(--ink-strong); font-size: .72px; }
+.plan--live .plan__table { cursor: pointer; }
+.plan--live .plan__table:hover .plan__shape { fill: rgba(224,51,63,.45); }
+.plan__table.is-picked .plan__shape { fill: var(--red); stroke: #fff; }
+.plan .plan__table.is-taken { cursor: not-allowed; opacity: .4; }
+.plan .plan__table.is-taken .plan__shape { fill: #1a1818; stroke-dasharray: .2 .15; }
+.plan-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 14px 0 26px; font-size: 13px; color: var(--ink-muted); }
+.plan-legend span::before { content: ''; display: inline-block; width: 11px; height: 11px; margin-right: 8px; border: 1px solid var(--ink); border-radius: 50%; vertical-align: -1px; }
+.plan-legend .is-picked::before { background: var(--red); }
+.plan-legend .is-taken::before { border-style: dashed; opacity: .45; }
+
+.reserve { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+.plan-legend[hidden], .reserve[hidden], .reserve [hidden] { display: none; }
+.field--wide { grid-column: 1 / -1; }
+.field, .reserve legend { font-size: 13px; font-weight: 600; color: var(--ink-body); }
+.field input, .field select { display: block; width: 100%; height: 48px; margin-top: 8px; padding: 0 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; background: #141212; color: var(--ink); font: 400 16px var(--sans); }
+.field input:focus, .field select:focus { border-color: var(--red); outline: 1px solid var(--red); }
+.reserve.is-checked :invalid:not(fieldset) { border-color: var(--red); }
+.reserve fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.bundles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 10px; }
+.bundle { position: relative; cursor: pointer; }
+.bundle input { position: absolute; opacity: 0; }
+.bundle__box { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; background: #141212; color: var(--ink); font-size: 15px; }
+.bundle__box small { font-size: 13px; font-weight: 400; line-height: 1.45; color: var(--ink-muted); }
+.bundle__box em { margin-top: auto; font-style: normal; color: var(--ink-strong); }
+.bundle input:checked + .bundle__box { border-color: var(--red); background: rgba(224,51,63,.14); }
+.bundle input:focus-visible + .bundle__box { outline: 2px solid var(--red); outline-offset: 2px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--ink-body); }
+.check input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--red); flex: none; }
+.reserve .club__hint { margin: 0; }
+.reserve .btn { justify-self: start; grid-column: 1 / -1; }
+.reserve .btn:disabled { opacity: .5; cursor: wait; }
+.reserve__trap { position: absolute; left: -9999px; }
+.reserve__msg { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.reserve__msg:empty { display: none; }
+.reserve__msg.is-error { color: #ff7a83; }
+
 /* Artist info card (grows out of the slider card, see artist-modal.js) */
 .artist-modal { display: grid; grid-template-columns: 44% 1fr; max-width: 940px; margin: auto 0; transform-origin: 0 0; }
 .artist-modal__photo { position: relative; align-self: start; aspect-ratio: 4/5; overflow: hidden; background: #120b0c; }
@@ -213,6 +274,13 @@ img { display: block; }
   .upcoming__body { padding: 28px 22px; }
   .modal__body { padding: 24px 22px 30px; }
   .modal__poster { height: 50vh; }
+  .reserve { grid-template-columns: 1fr; }
+  .plan-wrap { padding: 6px; }
+  .plan text { font-size: .72px; }
+  .plan__table text { font-size: .9px; }
+  .club-3d__view { height: 340px; }
+  .club-map { height: 260px; }
+  .reserve .btn { width: 100%; text-align: center; }
 }
 @media (max-width: 640px) {
   .artist-modal { grid-template-columns: 1fr; }

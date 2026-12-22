@@ -51,6 +51,8 @@ collections:
           - { label: Left, value: left center }
           - { label: Right, value: right center }
       - { label: Type (label on past events), name: tag, widget: select, options: [PARTY, CONCERT, FESTIVAL], default: PARTY }
+      - { label: Club, name: club, widget: relation, required: false, collection: venues, value_field: "{{slug}}", search_fields: [name, address], display_fields: [name], hint: "Adds the map and directions to the event card, and the 3D view and table map if the club has a floor plan. Clubs are managed under Clubs." }
+      - { label: Table reservations open, name: reservations, widget: boolean, required: false, default: false, hint: "Lets visitors reserve a table. Needs a club with tables." }
       - { label: Full venue / address, name: venue, widget: string, hint: "e.g. Effenaar Main Hall, Dommelstraat 2, Eindhoven" }
       - { label: Short venue (cards), name: venueShort, widget: string, hint: "e.g. Effenaar, Eindhoven" }
       - { label: Line-up, name: lineup, widget: string, required: false }
@@ -58,6 +60,62 @@ collections:
       - { label: Description, name: description, widget: text }
       - { label: Ticket link, name: tickets, widget: string, required: false, hint: "The seller's page for this event (e.g. Weeztix). Opens from BUY TICKETS on the Tickets page and GET TICKETS on the home page. Leave empty if tickets are not on sale yet." }
       - { label: Facebook event link, name: fb, widget: string, required: false }
+
+  - name: venues
+    label: Clubs
+    label_singular: Club
+    description: "Address, floor plan, tables and drinks bundles per club. Events pick their club from this list."
+    folder: content/venues
+    format: json
+    extension: json
+    create: true
+    delete: true
+    slug: "{{name}}"
+    identifier_field: name
+    summary: "{{name}} · {{address}}"
+    fields:
+      - { label: Club name, name: name, widget: string }
+      - { label: Address, name: address, widget: string, hint: "e.g. Dommelstraat 2, Eindhoven" }
+      - { label: Map position, name: coords, widget: string, required: false, hint: "In Google Maps, right-click the club and click the two numbers to copy them, e.g. 51.44172, 5.48311" }
+      - label: Drinks bundles
+        name: bundles
+        widget: list
+        required: false
+        label_singular: bundle
+        summary: "{{fields.name}} · €{{fields.price}}"
+        fields:
+          - { label: Name, name: name, widget: string }
+          - { label: What is included, name: includes, widget: string }
+          - { label: Price (€), name: price, widget: number, value_type: float, min: 0 }
+      - { label: Room width (m), name: width, widget: number, value_type: float, min: 1, required: false, hint: "The floor plan drives both the table map and the 3D view." }
+      - { label: Room depth (m), name: depth, widget: number, value_type: float, min: 1, required: false }
+      - label: Tables
+        name: tables
+        widget: list
+        required: false
+        label_singular: table
+        summary: "{{fields.label}} · {{fields.seats}} people"
+        hint: "Positions are in metres, measured from the top left corner of the plan to the middle of the table. Keep a table's number the same once people have reserved it."
+        fields:
+          - { label: Table number, name: label, widget: string, hint: "Must be different for every table, e.g. T1" }
+          - { label: From the left (m), name: x, widget: number, value_type: float }
+          - { label: From the top (m), name: y, widget: number, value_type: float }
+          - { label: People, name: seats, widget: number, value_type: int, min: 1, required: false }
+          - { label: Minimum spend (€), name: minSpend, widget: number, value_type: float, min: 0, required: false }
+          - { label: Shape, name: shape, widget: select, options: [round, square], default: round }
+      - label: Stage, bar and other parts of the room
+        name: items
+        widget: list
+        required: false
+        label_singular: part
+        summary: "{{fields.label}}"
+        fields:
+          - { label: Type, name: type, widget: select, options: [stage, bar, dancefloor, entrance, other], default: stage }
+          - { label: Text on the map, name: label, widget: string, required: false }
+          - { label: "Middle, from the left (m)", name: x, widget: number, value_type: float }
+          - { label: "Middle, from the top (m)", name: y, widget: number, value_type: float }
+          - { label: Width (m), name: w, widget: number, value_type: float, min: 0.1 }
+          - { label: Depth (m), name: d, widget: number, value_type: float, min: 0.1 }
 
   - name: artists
     label: Artists
@@ -102,3 +160,4 @@ collections:
           - { label: Address, name: address, widget: string }
           - { label: Instagram link, name: instagram, widget: string }
           - { label: Facebook link, name: facebook, widget: string }
+          - { label: Reservations sheet link, name: reservationsUrl, widget: string, required: false, hint: "The web app link of the Google Sheet that receives table reservations (see README). Empty = visitors are asked to email or call instead." }

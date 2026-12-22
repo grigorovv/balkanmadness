@@ -1,0 +1,124 @@
+{
+  "name": "Test Venue",
+  "address": "Stationsplein, Eindhoven",
+  "coords": "51.44330, 5.48100",
+  "width": 20,
+  "depth": 16,
+  "items": [
+    {
+      "type": "stage",
+      "label": "STAGE",
+      "x": 10,
+      "y": 1.5,
+      "w": 8,
+      "d": 3
+    },
+    {
+      "type": "dancefloor",
+      "label": "DANCE FLOOR",
+      "x": 10,
+      "y": 7.6,
+      "w": 10,
+      "d": 7.6
+    },
+    {
+      "type": "bar",
+      "label": "BAR",
+      "x": 11.5,
+      "y": 14.4,
+      "w": 9,
+      "d": 1.4
+    },
+    {
+      "type": "entrance",
+      "label": "ENTRANCE",
+      "x": 3,
+      "y": 15.7,
+      "w": 3,
+      "d": 0.6
+    }
+  ],
+  "tables": [
+    {
+      "label": "V1",
+      "x": 3.2,
+      "y": 1.6,
+      "seats": 10,
+      "minSpend": 500,
+      "shape": "square"
+    },
+    {
+      "label": "V2",
+      "x": 16.8,
+      "y": 1.6,
+      "seats": 10,
+      "minSpend": 500,
+      "shape": "square"
+    },
+    {
+      "label": "T1",
+      "x": 2.2,
+      "y": 5,
+      "seats": 6,
+      "minSpend": 250,
+      "shape": "round"
+    },
+    {
+      "label": "T2",
+      "x": 2.2,
+      "y": 8,
+      "seats": 6,
+      "minSpend": 250,
+      "shape": "round"
+    },
+    {
+      "label": "T3",
+      "x": 2.2,
+      "y": 11,
+      "seats": 6,
+      "minSpend": 250,
+      "shape": "round"
+    },
+    {
+      "label": "T4",
+      "x": 17.8,
+      "y": 5,
+      "seats": 6,
+      "minSpend": 250,
+      "shape": "round"
+    },
+    {
+      "label": "T5",
+      "x": 17.8,
+      "y": 8,
+      "seats": 6,
+      "minSpend": 250,
+      "shape": "round"
+    },
+    {
+      "label": "T6",
+      "x": 17.8,
+      "y": 11,
+      "seats": 6,
+      "minSpend": 250,
+      "shape": "round"
+    }
+  ],
+  "bundles": [
+    {
+      "name": "Vodka bundle",
+      "includes": "1 bottle of vodka, 4 mixers",
+      "price": 150
+    },
+    {
+      "name": "Rakija bundle",
+      "includes": "1 bottle of rakija, shopska salad, 4 mixers",
+      "price": 130
+    },
+    {
+      "name": "Party bundle",
+      "includes": "2 bottles of your choice, 8 mixers",
+      "price": 280
+    }
+  ]
+}

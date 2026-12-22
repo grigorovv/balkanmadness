@@ -1,0 +1,15 @@
+{
+  "name": "TEST EVENT",
+  "date": "2027-02-12",
+  "time": "23:00–05:00",
+  "image": "/assets/events/06-balkan-nextalgia-2025-05-17.jpg",
+  "pos": "center",
+  "tag": "PARTY",
+  "venue": "Test Venue, Stationsplein, Eindhoven",
+  "venueShort": "Test Venue",
+  "lineup": "Test DJ 1, Test DJ 2",
+  "description": "This is a test event to see how an upcoming event looks on the site. It is not a real party.",
+  "tickets": "https://example.com/",
+  "club": "test-venue",
+  "reservations": true
+}

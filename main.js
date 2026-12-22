@@ -4,7 +4,7 @@
   // ---- Content (edited by the owners in /admin) ----
   // content/events.json is generated from content/events/*.json by scripts/build-content.js (runs on every Netlify deploy).
   const load = (name) => fetch(`content/${name}.json`, { cache: 'no-cache' }).then((r) => r.json());
-  const [SITE, { artists: ARTISTS = [] }, { events: ALL_EVENTS = [] }] = await Promise.all([load('site'), load('artists'), load('events')]);
+  const [SITE, { artists: ARTISTS = [] }, { events: ALL_EVENTS = [] }, { venues: CLUBS = [] }] = await Promise.all([load('site'), load('artists'), load('events'), load('venues')]);
   const EVENTS = BM.prepareEvents(ALL_EVENTS);
   const HERO_IMAGES = (SITE.heroImages || []).map((h) => h.image).filter(Boolean);
 
@@ -48,6 +48,7 @@
   let opener = null;
   const grow = BMGrow(modal, $('modalCard'));
   let artistOpen = false;
+  let stopEvent = null;   // switches off the 3D view of an open event
   function openModal(html, label, artistCard) {
     opener = document.activeElement;
     artistOpen = !!artistCard;
@@ -63,6 +64,7 @@
   function closeModal() {
     const hide = (cleanUp) => {
       modal.hidden = true;
+      if (stopEvent) { stopEvent(); stopEvent = null; }
       document.body.style.overflow = '';
       if (cleanUp) cleanUp();
       if (opener) opener.focus({ preventScroll: true });
@@ -73,7 +75,12 @@
     if (e.target.closest('[data-close]')) return closeModal();
     if (e.target.closest('[data-stop]')) return;
     const card = e.target.closest('[data-idx]');
-    if (card) { const ev = EVENTS[card.dataset.idx]; return openModal(BM.modalHTML(ev), ev.name); }
+    if (card) { const ev = EVENTS[card.dataset.idx]; 
+      const club = CLUBS.find((c) => c.id === ev.club);
+      openModal(BM.modalHTML(ev, BM.siteImg, club), ev.name);
+      if (ev.upcoming && club) stopEvent = BMEvent($('modalCard'), ev, club, SITE);
+      return;
+    }
     const artist = e.target.closest('[data-artist]');
     if (artist) { const a = ARTISTS[artist.dataset.artist]; openModal(BM.artistModalHTML(a), a.name, artist); }
   });
