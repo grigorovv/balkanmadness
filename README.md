@@ -18,7 +18,7 @@ balkanmadness_site/
 ├── tickets.html    ← Tickets page: upcoming events with BUY TICKETS links (tickets.js fills it)
 ├── nav.js          ← phone menu in the top bar
 ├── slider.js       ← the endless artist slider
-├── artist-modal.js ← grows the clicked artist card into its info card
+├── grow.js         ← grows a clicked artist or event card into its info card, and back
 ├── gallery.js      ← photo and video slider at the top of the event card
 ├── event-modal.js  ← event card: 3D/map switch and the reservation form that grows out of a table
 ├── club3d.js       ← 3D view of a club (three.js), built from its floor plan
@@ -84,7 +84,7 @@ Open http://localhost:8080/admin/ and click Login (no password locally).
 3. **Who we are** (`#who`): centered eyebrow, H2 "A movement, not just a party" and one paragraph. Max width 720px.
 4. **Artists** (`#artists`): an endless slider of portrait cards (4:5), full width, fading out at both edges.
    - Drifts at 40px/s and loops (`slider.js`). Drag, swipe or trackpad-scroll to move it. It pauses on hover, on keyboard focus and while a pop-up is open, and doesn't drift for visitors who have "reduce motion" on.
-   - Clicking a card grows it into an info card with the photo and bio; closing shrinks it back into the slider (`artist-modal.js`). With "reduce motion" on, it simply opens and closes.
+   - Clicking a card grows it into an info card with the photo and bio; closing shrinks it back into the slider (`grow.js`). With "reduce motion" on, it simply opens and closes.
    - With only a few artists, the same artist can be on screen twice on wide monitors, because the row repeats to fill the width.
    - Dessita and Andrea have no photos yet, so they show a red patterned card. Add photos in /admin, under Artists.
 5. **Events** (`#events`, background `#050505`)

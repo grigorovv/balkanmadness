@@ -47,20 +47,19 @@
   const modal = $('modal');
   let opener = null;
   const grow = BMGrow(modal, $('modalCard'));
-  let artistOpen = false;
   let stopGallery = null;
   let stopEvent = null;   // switches off the 3D view of an open event
-  function openModal(html, label, artistCard) {
+  // `source` is the clicked card, which the pop-up grows out of. `ready` runs once it has arrived.
+  function openModal(html, label, source, ready) {
     opener = document.activeElement;
-    artistOpen = !!artistCard;
-    $('modalCard').classList.toggle('artist-modal', artistOpen);
+    $('modalCard').classList.toggle('artist-modal', source.matches('.artist-card'));
     $('modalCard').innerHTML = html;
     $('modalCard').setAttribute('aria-label', label);
     modal.hidden = false;
     modal.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     modal.querySelector('[data-close]').focus({ preventScroll: true });
-    if (artistOpen) grow.open(artistCard);
+    grow.open(source, ready);
   }
   function closeModal() {
     const hide = (cleanUp) => {
@@ -71,17 +70,24 @@
       if (cleanUp) cleanUp();
       if (opener) opener.focus({ preventScroll: true });
     };
-    if (artistOpen) grow.close(hide); else hide();
+    grow.close(hide);
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) return closeModal();
     if (e.target.closest('[data-stop]')) return;
     const card = e.target.closest('[data-idx]');
-    if (card) { const ev = EVENTS[card.dataset.idx]; 
-      const club = CLUBS.find((c) => c.id === ev.club);
-      openModal(BM.modalHTML(ev, BM.siteImg, club), ev.name);
+    if (card) {
+      const ev = EVENTS[card.dataset.idx], club = CLUBS.find((c) => c.id === ev.club);
+      // The map and the 3D view start after the card has arrived, so loading them cannot disturb the motion.
+      let map = null, mapSrc = '', arrived = false;
+      openModal(BM.modalHTML(ev, BM.siteImg, club), ev.name, card, () => {
+        arrived = true;
+        if (map) map.src = mapSrc;
+        if (ev.upcoming && club) stopEvent = BMEvent($('modalCard'), ev, club, SITE);
+      });
+      map = $('modalCard').querySelector('.club-map');
+      if (map && !arrived) { mapSrc = map.src; map.removeAttribute('src'); }
       stopGallery = BMGallery($('modalCard'));
-      if (ev.upcoming && club) stopEvent = BMEvent($('modalCard'), ev, club, SITE);
       return;
     }
     const artist = e.target.closest('[data-artist]');
@@ -89,6 +95,8 @@
   });
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+  grow.prepare([...document.querySelectorAll('.upcoming__poster, .card__poster')]);
 
   // ---- Contact form (placeholder — not connected to a backend) ----
   $('contactForm').addEventListener('submit', (e) => {

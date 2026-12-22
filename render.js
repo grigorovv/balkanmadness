@@ -41,7 +41,7 @@ window.BM = (function () {
     ? `<span class="artist-card__img${a.cutout ? ' artist-card__img--cutout' : ''}" style="${bg(a.img, img)}"></span>`
     : '<span class="artist-card__img artist-card__img--empty"></span>');
 
-  // One card in the artist slider. Clicking it grows it into artistModalHTML (artist-modal.js).
+  // One card in the artist slider. Clicking it grows it into artistModalHTML (grow.js).
   function artistCardHTML(a, i, img = siteImg) {
     return `<li class="crawl__item"><button type="button" class="artist-card" data-artist="${i}" aria-haspopup="dialog">${artistPhotoHTML(a, img)}<span class="artist-card__name">${esc(a.name)}</span></button></li>`;
   }
