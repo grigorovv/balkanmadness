@@ -20,7 +20,7 @@ collections:
   - name: events
     label: Events
     label_singular: Event
-    description: "Upcoming vs. past is automatic: an event is featured while its date is today or later, then moves to Past events."
+    description: "Upcoming vs. past is automatic: an event is the Current event while its date is today or later, then moves to Previous events."
     folder: content/events
     format: json
     extension: json
@@ -54,8 +54,172 @@ collections:
       - { label: Line-up, name: lineup, widget: string, required: false }
       - { label: Hosted by, name: hosts, widget: string, required: false }
       - { label: Description, name: description, widget: text }
-      - { label: Ticket link, name: tickets, widget: string, required: false, hint: "The seller's page for this event (e.g. Weeztix). Opens from the BUY TICKETS buttons. Leave empty if tickets are not on sale yet." }
+      - { label: Weeztix ticket link, name: tickets, widget: string, required: false, pattern: ['^https?://\S+$', "Paste the full link, starting with https://"], hint: "The shop link from Weeztix, e.g. https://weeztix.shop/abc123. The BUY TICKETS buttons send visitors straight there. Leave empty if tickets are not on sale yet." }
       - { label: Facebook event link, name: fb, widget: string, required: false }
+
+  - name: artists
+    label: Artists
+    files:
+      - name: artists
+        label: Artists
+        file: content/artists.json
+        fields:
+          - label: Artists
+            name: artists
+            widget: list
+            label_singular: artist
+            summary: "{{fields.name}}"
+            hint: Drag to reorder. Cards appear in the slider in this order. Portrait photos (4:5) fit best.
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Photo, name: img, widget: image, required: false, choose_url: false }
+              - { label: "Photo has a transparent background (PNG cut-out)", name: cutout, widget: boolean, default: false }
+              - { label: Bio, name: bio, widget: text }
+              - { label: Instagram or music link, name: link, widget: string, required: false, hint: "Optional. Adds a LISTEN / FOLLOW button. Paste the full link, starting with https://" }
+
+  - name: djs
+    label: DJs
+    files:
+      - name: djs
+        label: DJs
+        file: content/djs.json
+        fields:
+          - label: DJs
+            name: djs
+            widget: list
+            required: false
+            label_singular: DJ
+            summary: "{{fields.name}}"
+            hint: Drag to reorder. Portrait photos (4:5) fit best. With no DJs, the section and its menu link disappear.
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Photo, name: img, widget: image, required: false, choose_url: false }
+              - { label: "Photo has a transparent background (PNG cut-out)", name: cutout, widget: boolean, default: false, required: false }
+              - { label: Bio, name: bio, widget: text, required: false }
+              - { label: Instagram or music link, name: link, widget: string, required: false, hint: "Optional. Adds a LISTEN / FOLLOW button. Paste the full link, starting with https://" }
+
+  - name: faq
+    label: FAQ
+    files:
+      - name: faq
+        label: FAQ
+        file: content/faq.json
+        fields:
+          - label: Questions
+            name: faq
+            widget: list
+            required: false
+            label_singular: question
+            summary: "{{fields.question}}"
+            hint: Drag to reorder. With no questions, the section and its menu link disappear.
+            fields:
+              - { label: Question, name: question, widget: string }
+              - { label: Answer, name: answer, widget: text }
+
+  - name: site
+    label: Page text & contact
+    files:
+      - name: site
+        label: Page text & contact
+        file: content/site.json
+        fields:
+          - { label: Logo, name: logo, widget: image, choose_url: false, hint: "PNG with a transparent background. Used in the top bar and on the landing photo." }
+          - label: Landing page photos
+            name: heroImages
+            widget: list
+            label_singular: photo
+            hint: "1 photo = static. 2 or more = automatic slideshow every 6 seconds."
+            summary: "{{fields.image}}"
+            fields:
+              - { label: Photo, name: image, widget: image, choose_url: false }
+          - { label: Landing page tagline, name: tagline, widget: text }
+          - { label: Landing page button to the current event, name: heroButton, widget: string, required: false }
+          - { label: Tickets button, name: ticketsButton, widget: string, hint: "On the landing page and in the phone bar. Opens the Tickets page." }
+          - label: "Section: Current event"
+            name: events
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Name in the menu, name: menu, widget: string, required: false, hint: "Empty = not in the menu" }
+              - { label: Small red text above the title, name: eyebrow, widget: string, required: false }
+              - { label: Title, name: title, widget: string }
+              - { label: Word in the sliding red band, name: ticker, widget: string }
+              - { label: Buy tickets button, name: buyButton, widget: string }
+              - { label: Details button, name: detailsButton, widget: string }
+              - { label: Text when there is no upcoming event, name: empty, widget: text }
+          - label: "Section: Previous events"
+            name: previous
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Name in the menu, name: menu, widget: string, required: false, hint: "Empty = not in the menu" }
+              - { label: Small red text above the title, name: eyebrow, widget: string, required: false }
+              - { label: Title, name: title, widget: string }
+          - label: "Section: Artists"
+            name: artists
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Name in the menu, name: menu, widget: string, required: false, hint: "Empty = not in the menu" }
+              - { label: Small red text above the title, name: eyebrow, widget: string, required: false }
+              - { label: Title, name: title, widget: string }
+          - label: "Section: DJs"
+            name: djs
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Name in the menu, name: menu, widget: string, required: false, hint: "Empty = not in the menu" }
+              - { label: Small red text above the title, name: eyebrow, widget: string, required: false }
+              - { label: Title, name: title, widget: string }
+          - label: "Section: FAQ"
+            name: faq
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Name in the menu, name: menu, widget: string, required: false, hint: "Empty = not in the menu" }
+              - { label: Small red text above the title, name: eyebrow, widget: string, required: false }
+              - { label: Title, name: title, widget: string }
+          - label: "Section: Contact"
+            name: contact
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Name in the menu, name: menu, widget: string, required: false, hint: "Empty = not in the menu" }
+              - { label: Small red text above the title, name: eyebrow, widget: string, required: false }
+              - { label: Title, name: title, widget: text }
+              - { label: "Form: name field", name: nameLabel, widget: string }
+              - { label: "Form: email field", name: emailLabel, widget: string }
+              - { label: "Form: message field", name: messageLabel, widget: string }
+              - { label: "Form: button", name: button, widget: string }
+              - { label: "Form: text after sending", name: thanks, widget: text }
+          - { label: Contact intro text, name: contactText, widget: text, required: false }
+          - { label: Email, name: email, widget: string }
+          - { label: Phone, name: phone, widget: string, required: false }
+          - { label: Address, name: address, widget: string, required: false }
+          - { label: Instagram link, name: instagram, widget: string, required: false }
+          - { label: Facebook link, name: facebook, widget: string, required: false }
+          - label: Tickets page
+            name: ticketsPage
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Small red text above the title, name: eyebrow, widget: string, required: false }
+              - { label: Title, name: title, widget: string }
+              - { label: Text when an event has no ticket link yet, name: soon, widget: string }
+              - { label: "No events: title", name: emptyTitle, widget: string }
+              - { label: "No events: text", name: emptyText, widget: text }
+              - { label: "No events: Instagram button", name: emptyButton, widget: string }
+          - label: Bottom of the page
+            name: footer
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Left text, name: left, widget: string, required: false }
+              - { label: Right text, name: right, widget: string, required: false }
+          - { label: "Show the section Who we are", name: whoShow, widget: boolean, required: false, default: false, hint: "Off = hidden. On = shown under the landing photo." }
+          - { label: "Who we are: title", name: whoHeading, widget: string, required: false }
+          - { label: "Who we are: text", name: whoText, widget: text, required: false }
+          - { label: Reservations sheet link, name: reservationsUrl, widget: string, required: false, hint: "The web app link of the Google Sheet that receives table reservations (see README). Empty = visitors are asked to email or call instead." }
 
   - name: venues
     label: Clubs
@@ -112,48 +276,3 @@ collections:
           - { label: "Middle, from the top (m)", name: y, widget: number, value_type: float }
           - { label: Width (m), name: w, widget: number, value_type: float, min: 0.1 }
           - { label: Depth (m), name: d, widget: number, value_type: float, min: 0.1 }
-
-  - name: artists
-    label: Artists
-    files:
-      - name: artists
-        label: Artists
-        file: content/artists.json
-        fields:
-          - label: Artists
-            name: artists
-            widget: list
-            label_singular: artist
-            summary: "{{fields.name}}"
-            hint: Drag to reorder. Cards appear in the slider in this order. Portrait photos (4:5) fit best.
-            fields:
-              - { label: Name, name: name, widget: string }
-              - { label: Photo, name: img, widget: image, required: false, choose_url: false }
-              - { label: "Photo has a transparent background (PNG cut-out)", name: cutout, widget: boolean, default: false }
-              - { label: Bio, name: bio, widget: text }
-
-  - name: site
-    label: Page text & contact
-    files:
-      - name: site
-        label: Page text & contact
-        file: content/site.json
-        fields:
-          - label: Hero photos
-            name: heroImages
-            widget: list
-            label_singular: photo
-            hint: "1 photo = static. 2 or more = automatic slideshow every 6 seconds."
-            summary: "{{fields.image}}"
-            fields:
-              - { label: Photo, name: image, widget: image, choose_url: false }
-          - { label: Hero tagline, name: tagline, widget: text }
-          - { label: "Who we are — heading", name: whoHeading, widget: string }
-          - { label: "Who we are — text", name: whoText, widget: text }
-          - { label: Contact intro text, name: contactText, widget: text }
-          - { label: Email, name: email, widget: string }
-          - { label: Phone, name: phone, widget: string }
-          - { label: Address, name: address, widget: string }
-          - { label: Instagram link, name: instagram, widget: string }
-          - { label: Facebook link, name: facebook, widget: string }
-          - { label: Reservations sheet link, name: reservationsUrl, widget: string, required: false, hint: "The web app link of the Google Sheet that receives table reservations (see README). Empty = visitors are asked to email or call instead." }

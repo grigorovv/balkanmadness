@@ -1,17 +1,72 @@
 {
+  "logo": "/assets/logo.png",
   "heroImages": [
     {
       "image": "/assets/hero-1.jpg"
     }
   ],
   "tagline": "Bringing the Balkans' biggest sounds to the Netherlands — parties and concerts that don't hold back.",
+  "heroButton": "CURRENT EVENT",
+  "ticketsButton": "TICKETS",
+  "whoShow": false,
   "whoHeading": "A movement, not just a party",
   "whoText": "BalkanMadness was born from a simple idea: the Netherlands deserved a home for Balkan music's biggest names. We book the artists, fill the rooms, and turn every event into a night people talk about for months. From intimate concerts to full-blown parties, we bring the energy of the Balkans to Dutch soil — loud, proud, and unforgettable.",
+  "events": {
+    "menu": "CURRENT EVENT",
+    "eyebrow": "BREDA & EINDHOVEN",
+    "title": "Current event",
+    "ticker": "UPCOMING",
+    "buyButton": "BUY TICKETS",
+    "detailsButton": "DETAILS",
+    "empty": "New dates coming soon — follow us on Instagram and Facebook."
+  },
+  "previous": {
+    "menu": "PREVIOUS EVENTS",
+    "eyebrow": "WHERE WE'VE BEEN",
+    "title": "Previous events"
+  },
+  "artists": {
+    "menu": "ARTISTS",
+    "eyebrow": "THE LINEUP",
+    "title": "Artists"
+  },
+  "djs": {
+    "menu": "DJS",
+    "eyebrow": "BEHIND THE DECKS",
+    "title": "DJs"
+  },
+  "faq": {
+    "menu": "FAQ",
+    "eyebrow": "GOOD TO KNOW",
+    "title": "FAQ"
+  },
+  "contact": {
+    "menu": "CONTACT",
+    "eyebrow": "GET IN TOUCH",
+    "title": "Book us, ask us,\nfind us",
+    "nameLabel": "Your name",
+    "emailLabel": "Your email",
+    "messageLabel": "Your message",
+    "button": "SEND MESSAGE",
+    "thanks": "Thanks! We got your message and will get back to you."
+  },
   "contactText": "Want BalkanMadness at your venue, or just want to know what's next? Drop us a line.",
   "email": "balkanmadnesspartynetherlnads@gmail.com",
   "phone": "+31 6 35629553",
   "address": "Vismarktstraat 20, 4811 WE Breda",
   "instagram": "https://www.instagram.com/balkanmadnessparty",
   "facebook": "https://www.facebook.com/profile.php?id=61557188572329",
+  "ticketsPage": {
+    "eyebrow": "UPCOMING EVENTS",
+    "title": "Tickets",
+    "soon": "TICKETS COMING SOON",
+    "emptyTitle": "No tickets on sale right now",
+    "emptyText": "Follow us on Instagram to hear about the next date.",
+    "emptyButton": "FOLLOW US"
+  },
+  "footer": {
+    "left": "© 2026 BalkanMadness. All rights reserved.",
+    "right": "Breda & Eindhoven, Netherlands"
+  },
   "reservationsUrl": ""
 }

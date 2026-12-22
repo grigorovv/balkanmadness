@@ -3,6 +3,10 @@
 window.BM = (function () {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // CMS stores root-relative paths ("/assets/..."); the site makes them relative so it also works from a subfolder.
+  // Only real web addresses become links.
+  const webLink = (url) => (/^https?:\/\//i.test(String(url || '').trim()) ? String(url).trim() : '');
+  // Button texts, replaced by the owners' own from content/site.json (see fillPage).
+  const LABELS = { buy: 'BUY TICKETS', details: 'DETAILS', soon: 'TICKETS COMING SOON' };
   const siteImg = (src) => String(src || '').replace(/^\//, '');
 
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -46,18 +50,20 @@ window.BM = (function () {
     : '<span class="artist-card__img artist-card__img--empty"></span>');
 
   // One card in the artist slider. Clicking it grows it into artistModalHTML (grow.js).
-  function artistCardHTML(a, i, img = siteImg) {
-    return `<li class="crawl__item"><button type="button" class="artist-card" data-artist="${i}" aria-haspopup="dialog">${artistPhotoHTML(a, img)}<span class="artist-card__name">${esc(a.name)}</span></button></li>`;
+  // `kind` is the list it belongs to: "artist" or "dj".
+  function artistCardHTML(a, i, img = siteImg, kind = 'artist') {
+    return `<li class="${kind === 'dj' ? 'dj-grid__item' : 'crawl__item'}"><button type="button" class="artist-card" data-${kind}="${i}" aria-haspopup="dialog">${artistPhotoHTML(a, img)}<span class="artist-card__name">${esc(a.name)}</span></button></li>`;
   }
 
   // Contents of .modal__card.artist-modal. The photo has the same 4:5 crop as the slider card.
-  function artistModalHTML(a, img = siteImg) {
+  function artistModalHTML(a, img = siteImg, kind = 'artist') {
     return `<button class="modal__close" data-close aria-label="Close">&times;</button>
       <div class="artist-modal__photo">${artistPhotoHTML(a, img)}</div>
       <div class="modal__body">
-        <div class="tag">ARTIST</div>
+        <div class="tag">${kind.toUpperCase()}</div>
         <div class="modal__title">${esc(a.name)}</div>
-        <p class="body">${esc(a.bio)}</p>
+        ${a.bio ? `<p class="body">${esc(a.bio)}</p>` : ''}
+        ${webLink(a.link) ? `<div class="modal__actions"><a class="btn btn--red" href="${esc(webLink(a.link))}" target="_blank" rel="noopener">LISTEN / FOLLOW</a></div>` : ''}
       </div>`;
   }
 
@@ -71,8 +77,8 @@ window.BM = (function () {
             ${ev.lineup ? `<div class="upcoming__lineup">Line-up: ${esc(ev.lineup)}</div>` : ''}
             <p class="body">${esc(ev.description)}</p>
             <div class="upcoming__actions">
-              ${ev.tickets ? `<a class="btn btn--red" href="${esc(ev.tickets)}" target="_blank" rel="noopener" data-stop>BUY TICKETS</a>` : ''}
-              <span class="btn btn--outline">DETAILS</span>
+              ${ev.tickets ? `<a class="btn btn--red" href="${esc(ev.tickets)}" target="_blank" rel="noopener" data-stop>${esc(LABELS.buy)}</a>` : ''}
+              <span class="btn btn--outline">${esc(LABELS.details)}</span>
             </div>
           </div>
         </div>`;
@@ -95,8 +101,8 @@ window.BM = (function () {
             <div class="upcoming__venue">${esc(ev.venue)}</div>
             ${ev.lineup ? `<div class="upcoming__lineup">Line-up: ${esc(ev.lineup)}</div>` : ''}
             <div class="upcoming__actions">${ev.tickets
-              ? `<a class="btn btn--red" href="${esc(ev.tickets)}" target="_blank" rel="noopener" aria-label="Buy tickets for ${esc(ev.name)}">BUY TICKETS</a>`
-              : '<span class="ticket__soon">TICKETS COMING SOON</span>'}</div>
+              ? `<a class="btn btn--red" href="${esc(ev.tickets)}" target="_blank" rel="noopener" aria-label="Buy tickets for ${esc(ev.name)}">${esc(LABELS.buy)}</a>`
+              : `<span class="ticket__soon">${esc(LABELS.soon)}</span>`}</div>
           </div>
         </article>`;
   }
@@ -219,5 +225,46 @@ window.BM = (function () {
       </div>`;
   }
 
-  return { esc, siteImg, prepareEvent, prepareEvents, heroSlidesHTML, heroDotsHTML, artistCardHTML, artistModalHTML, upcomingHTML, cardHTML, ticketHTML, modalHTML, floorPlanHTML, reserveHTML, directionsHTML, hasLayout, tablesOf, itemsOf };
+  const faqHTML = (f) => `<details class="faq__item"><summary>${esc(f.question)}</summary><p class="body">${esc(f.answer)}</p></details>`;
+
+  // ---- Whole page, shared by the site and the admin preview ----
+  // Puts the owners' texts and links (content/site.json) into the page. In the HTML, data-text="events.title"
+  // names the text an element shows; a text left empty in the admin hides that element.
+  function fillPage(root, site, img = siteImg) {
+    const get = (path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), site);
+    const each = (attr, fn) => root.querySelectorAll(`[${attr}]`).forEach((el) => fn(el, get(el.getAttribute(attr)), el.getAttribute(attr)));
+    each('data-text', (el, v) => { el.textContent = v || ''; el.hidden = !v; });
+    each('data-placeholder', (el, v) => { if (v) { el.placeholder = v; el.setAttribute('aria-label', v); } });
+    each('data-src', (el, v) => { if (v) el.setAttribute('src', img(v)); });
+    each('data-show', (el, v) => { el.hidden = !v; });
+    each('data-href', (el, v, key) => {
+      if (!v) { el.hidden = true; return; }
+      el.setAttribute('href', key === 'email' ? `mailto:${v}` : key === 'phone' ? `tel:${v.replace(/[^+\d]/g, '')}` : webLink(v) || '#');
+    });
+    const { events = {}, ticketsPage = {} } = site;
+    if (events.buyButton) LABELS.buy = events.buyButton;
+    if (events.detailsButton) LABELS.details = events.detailsButton;
+    if (ticketsPage.soon) LABELS.soon = ticketsPage.soon;
+  }
+
+  // Hides sections that have nothing in them yet, together with their menu links.
+  function hideEmpty(root, lists) {
+    Object.entries(lists).forEach(([id, items]) => {
+      if (items.length) return;
+      root.querySelectorAll(`section#${id}, .nav__links a[href$="#${id}"]`).forEach((el) => { el.hidden = true; });
+    });
+  }
+
+  // Fills the lists of the home page. `events` must come from prepareEvents.
+  function fillLists(root, site, { events, artists, djs, faq }, img = siteImg) {
+    const put = (id, html) => { root.querySelector(`#${id}`).innerHTML = html; };
+    put('upcomingList', events.map((ev, i) => (ev.upcoming ? upcomingHTML(ev, i, img) : '')).join('') || `<p class="body current__empty">${esc((site.events || {}).empty)}</p>`);
+    put('pastList', events.map((ev, i) => (ev.upcoming ? '' : cardHTML(ev, i, img))).join(''));
+    put('artistList', artists.map((a, i) => artistCardHTML(a, i, img)).join(''));
+    put('djList', djs.map((a, i) => artistCardHTML(a, i, img, 'dj')).join(''));
+    put('faqList', faq.map(faqHTML).join(''));
+    hideEmpty(root, { previous: events.filter((ev) => !ev.upcoming), artists, djs, faq });
+  }
+
+  return { faqHTML, fillPage, fillLists, hideEmpty, esc, siteImg, prepareEvent, prepareEvents, heroSlidesHTML, heroDotsHTML, artistCardHTML, artistModalHTML, upcomingHTML, cardHTML, ticketHTML, modalHTML, floorPlanHTML, reserveHTML, directionsHTML, hasLayout, tablesOf, itemsOf };
 })();

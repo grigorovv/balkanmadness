@@ -4,21 +4,26 @@
   // ---- Content (edited by the owners in /admin) ----
   // content/events.json is generated from content/events/*.json by scripts/build-content.js (runs on every Netlify deploy).
   const load = (name) => fetch(`content/${name}.json`, { cache: 'no-cache' }).then((r) => r.json());
-  const [SITE, { artists: ARTISTS = [] }, { events: ALL_EVENTS = [] }, { venues: CLUBS = [] }] = await Promise.all([load('site'), load('artists'), load('events'), load('venues')]);
+  const [SITE, { artists: ARTISTS = [] }, { djs: DJS = [] }, { faq: FAQ = [] }, { events: ALL_EVENTS = [] }, { venues: CLUBS = [] }] = await Promise.all(['site', 'artists', 'djs', 'faq', 'events', 'venues'].map(load));
   const EVENTS = BM.prepareEvents(ALL_EVENTS);
   const HERO_IMAGES = (SITE.heroImages || []).map((h) => h.image).filter(Boolean);
 
-  // ---- Page text ----
-  const setText = (id, v) => { if (v) $(id).textContent = v; };
-  setText('heroTagline', SITE.tagline);
-  setText('whoHeading', SITE.whoHeading);
-  setText('whoText', SITE.whoText);
-  setText('contactText', SITE.contactText);
-  if (SITE.email) { setText('contactEmail', SITE.email); $('contactEmail').href = `mailto:${SITE.email}`; }
-  if (SITE.phone) { setText('contactPhone', SITE.phone); $('contactPhone').href = `tel:${SITE.phone.replace(/[^+\d]/g, '')}`; }
-  setText('contactAddress', SITE.address);
-  if (SITE.instagram) $('socialInstagram').href = SITE.instagram;
-  if (SITE.facebook) $('socialFacebook').href = SITE.facebook;
+  // ---- Texts, events, artists, DJs and FAQ ----
+  BM.fillPage(document, SITE);
+  BM.fillLists(document, SITE, { events: EVENTS, artists: ARTISTS, djs: DJS, faq: FAQ });
+  BMSlider($('artistSlider'), () => !$('modal').hidden);
+  BMTicker($('upcomingTicker'), BM.esc((SITE.events || {}).ticker || 'UPCOMING'));
+
+  // A link to a section (tickets.html → ./#contact) was followed before the content above it existed: go there now,
+  // and once more when the photos have their size, unless the visitor is already scrolling.
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (target) {
+    let moved = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => window.addEventListener(t, () => { moved = true; }, { once: true, passive: true }));
+    const go = () => { if (!moved) target.scrollIntoView({ behavior: 'instant' }); };
+    go();
+    Promise.all([...document.querySelectorAll('.photo img')].map((im) => im.decode().catch(() => {}))).then(go);
+  }
 
   // ---- Hero crossfade ----
   const slides = $('heroSlides'), dots = $('heroDots');
@@ -33,16 +38,6 @@
       s[cur].classList.add('is-active'); d[cur].classList.add('is-active');
     }, 6000);
   }
-
-  // ---- Artists ----
-  $('artistList').innerHTML = ARTISTS.map((a, i) => BM.artistCardHTML(a, i)).join('');
-  BMSlider($('artistSlider'), () => !$('modal').hidden);
-
-  // ---- Events ----
-  BMTicker($('upcomingTicker'), 'UPCOMING');
-  $('upcomingList').innerHTML = EVENTS.map((ev, i) => (ev.upcoming ? BM.upcomingHTML(ev, i) : '')).join('')
-    || '<p class="body">New dates coming soon — follow us on Instagram and Facebook.</p>';
-  $('pastList').innerHTML = EVENTS.map((ev, i) => (ev.upcoming ? '' : BM.cardHTML(ev, i))).join('');
 
   // ---- Modal ----
   const modal = $('modal');
@@ -91,17 +86,42 @@
       stopGallery = BMGallery($('modalCard'));
       return;
     }
-    const artist = e.target.closest('[data-artist]');
-    if (artist) { const a = ARTISTS[artist.dataset.artist]; openModal(BM.artistModalHTML(a), a.name, artist); }
+    const person = e.target.closest('[data-artist], [data-dj]');
+    if (person) {
+      const kind = 'dj' in person.dataset ? 'dj' : 'artist', a = (kind === 'dj' ? DJS : ARTISTS)[person.dataset[kind]];
+      openModal(BM.artistModalHTML(a, BM.siteImg, kind), a.name, person);
+    }
   });
   modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
-  // ---- Contact form (placeholder — not connected to a backend) ----
-  $('contactForm').addEventListener('submit', (e) => {
+  // ---- Contact form ----
+  // Netlify removes data-netlify from the page once it receives the form. While it is still there (form detection
+  // off, or running locally) nobody would get the message, so the visitor's own email app opens with it instead.
+  const form = $('contactForm'), status = $('contactStatus');
+  const CONTACT = SITE.contact || {};
+  const viaEmail = (data) => {
+    const body = `${data.get('message')}\n\n${data.get('name')}\n${data.get('email')}`;
+    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(`Website message from ${data.get('name')}`)}&body=${encodeURIComponent(body)}`;
+  };
+  const say = (text) => { status.textContent = text; status.hidden = false; };
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btn = e.target.querySelector('button');
-    btn.textContent = 'SENT!';
-    setTimeout(() => { btn.textContent = 'SEND MESSAGE'; e.target.reset(); }, 2000);
+    const data = new FormData(form), btn = form.querySelector('button');
+    if (form.hasAttribute('data-netlify')) {
+      viaEmail(data);
+      say(`Your email app should open with your message: press send there. Nothing opened? Email us at ${SITE.email}.`);
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() });
+      if (!r.ok) throw new Error(r.status);
+      form.reset();
+      say(CONTACT.thanks || 'Thanks! We got your message.');
+    } catch (err) {
+      say(`That did not work. Please try again, or email us at ${SITE.email}.`);
+    }
+    btn.disabled = false;
   });
 })();

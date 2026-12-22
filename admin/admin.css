@@ -166,6 +166,8 @@ a { color: var(--a-ink); }
 [class*="-ObjectControl"], [class*="-ListItem"], [class*="-SortableListItem"] {
   background: var(--a-panel) !important; border-color: var(--a-line-strong) !important; color: var(--a-ink) !important;
 }
+/* Body of an opened list item */
+[class*="-ListItem"] > div[class^="css-"]:not([class*="TopBar"]) { background: var(--a-panel) !important; border-color: var(--a-line-strong) !important; }
 [class*="-NestedObjectLabel"], [class*="-ListControl"] p { color: var(--a-body) !important; background: transparent !important; }
 [class*="-AddButton"], [class*="-TopBar"] > button { background: var(--a-red) !important; color: #fff !important; border-radius: 2px !important; }
 [class*="-ListItemTopBar"] button, [class*="-StyledListItemTopBar"] button, [class*="-ListControl"] [class*="-TopBar"] > button:first-child,

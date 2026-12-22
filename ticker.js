@@ -1,4 +1,4 @@
-// The sliding band: one word repeated, switching colour every other time, moving left in an endless loop.
+// The sliding band: one word repeated, moving left in an endless loop.
 // It holds only as many words as the screen needs and never moves further than one pair of words. A long
 // strip moved by a CSS animation takes so much graphics memory that iPhones may freeze or drop it.
 window.BMTicker = function (track, word) {

@@ -1,0 +1,24 @@
+{
+  "faq": [
+    {
+      "question": "Where do I buy tickets?",
+      "answer": "Press BUY TICKETS on the current event. It takes you to our ticket shop on Weeztix, where you order and pay."
+    },
+    {
+      "question": "Where are the parties?",
+      "answer": "Mostly in Breda and Eindhoven. The venue and address are on every event."
+    },
+    {
+      "question": "Is there an age limit?",
+      "answer": "It can differ per event. Check the poster and the ticket shop of the event you want to visit."
+    },
+    {
+      "question": "Can I reserve a table?",
+      "answer": "If tables are available for an event, open the event and tap a table on the club map. It is a request: we contact you to confirm it."
+    },
+    {
+      "question": "Can I book BalkanMadness for my venue?",
+      "answer": "Yes. Send us a message with the contact form below and tell us about your venue and date."
+    }
+  ]
+}

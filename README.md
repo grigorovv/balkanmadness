@@ -38,12 +38,14 @@ The file in `reference/` is a self-contained snapshot of the approved design. Tr
 
 ## Owner admin (/admin)
 
-The owners log in at `https://<site>/admin/` and get a simple editor with four sections:
+The owners log in at `https://<site>/admin/` and get a simple editor with these sections:
 
-- **Events**: a grid of poster thumbnails, one entry per event. Click **+ Event** to add one, upload the poster (and, if you like, more photos and videos for the slider in the event card), and the preview on the right shows the card exactly as on the site plus the pop-up visitors get when they click it. Pick the date in a calendar. An event becomes **Upcoming** (big featured card) automatically while its date is today or later, and moves to **Past events** the day after. Order doesn't matter: upcoming events are sorted soonest first, past events newest first. The Tickets page lists the same upcoming events, each with its own **Ticket link**.
+- **Events**: a grid of poster thumbnails, one entry per event. Click **+ Event** to add one, upload the poster (and, if you like, more photos and videos for the slider in the event card), and the preview on the right shows the card exactly as on the site plus the pop-up visitors get when they click it. Pick the date in a calendar. An event becomes **Upcoming** (big featured card) automatically while its date is today or later, and moves to **Previous events** the day after. Order doesn't matter: upcoming events are sorted soonest first, past events newest first. The Tickets page lists the same upcoming events, each with its own **Ticket link**.
 - **Clubs**: address, map position, drinks bundles and floor plan (room size, tables, stage, bar; positions in metres from the top left corner). Pick a club in an event and its card shows the map with Google Maps, Apple Maps and Waze buttons. If the club has a floor plan, the card also shows the room in 3D or as a map. With **Table reservations open** on, tapping a table opens the reservation form.
 - **Artists**: name, photo, bio, cut-out flag. Drag to reorder. The preview shows the whole artists section.
-- **Page text & contact**: the preview shows the hero (running the slideshow), Who we are and Contact. Fields: hero photos (2 or more turns on the slideshow), tagline, Who we are, contact intro, email, phone, address, socials.
+- **DJs**: same as Artists (bio optional), shown as a grid. Both can have an Instagram or music link.
+- **FAQ**: questions and answers, drag to reorder.
+- **Page text & contact**: logo, landing photos and tagline, and for every section its menu name, title and small red text, plus the sliding word, button texts, contact form texts, contact details, Tickets page texts and footer. The preview is the real home page, filled in live. An empty menu name takes that section out of the menu; a section with nothing in it (no DJs, no questions) hides itself. **Who we are** is off by default and has a switch here.
 
 Clicking **Publish** commits the change to the GitHub repo, and the host redeploys the site in about a minute. Every change is versioned in git, so anything can be rolled back.
 
@@ -55,6 +57,13 @@ Clicking **Publish** commits the change to the GitHub repo, and the host redeplo
 4. In `/admin`, open **Page text & contact**, paste it into **Reservations sheet link** and publish.
 
 Each request becomes a row with status "New". A table stays taken for that event until its status is set to **Cancelled**. "Anyone" lets visitors send a request and see which table numbers are taken; the sheet itself stays private. Without a link, tapping a table asks people to email or call. On localhost, or with `?test` added to the site address, the form then runs in test mode and sends nothing.
+
+### Contact form → Netlify Forms (one-time setup)
+
+1. In Netlify, open the project, go to **Forms** and turn on **form detection**, then deploy the site again (**Deploys → Trigger deploy**).
+2. Under the form notification settings, add an email notification for the form `contact`.
+
+Messages then appear under **Forms** in Netlify. Until form detection is on, the button opens the visitor's own email app with the message filled in, so nothing is silently lost.
 
 ### Testing the admin locally
 
@@ -75,25 +84,30 @@ Open http://localhost:8080/admin/ and click Login (no password locally).
 
 ## Page structure (top → bottom)
 
-1. **Nav** (`.nav`) is `position: fixed` and stays visible the whole time. It has no hard edge: the background is a gradient from `rgba(10,10,10,.92)` to transparent. It holds the logo on the left and four links on the right (WHO WE ARE, ARTISTS, EVENTS, CONTACT), which smooth-scroll to their sections. Every section has `scroll-margin-top: 70px` so its heading isn't hidden behind the nav.
+All texts come from `content/site.json`; elements name their text with `data-text="events.title"` (`fillPage` in `render.js`).
+
+1. **Nav** (`.nav`) is `position: fixed` and stays visible the whole time. It has no hard edge: the background is a gradient from `rgba(10,10,10,.92)` to transparent. It holds the logo on the left and links on the right (CURRENT EVENT, PREVIOUS EVENTS, ARTISTS, DJS, FAQ, CONTACT), which smooth-scroll to their sections. Every section has `scroll-margin-top: 70px` so its heading isn't hidden behind the nav.
    - On phones (up to 760px) it becomes a floating rounded bar with the logo, a red TICKETS button and a menu button. The menu opens over the whole screen, growing out of that button (`nav.js`).
 2. **Hero** (`.hero`) fills the full viewport height, with a minimum of 640px.
    - Background photo treatment: `grayscale(.3) brightness(1.15) contrast(1.05)`, a red `soft-light` tint at 40% opacity, and a radial vignette.
    - The bottom fades fully into `#0a0a0a`, so there is no seam with the next section.
-   - In the center: the logo, the tagline (white text with a text shadow, on a soft dark radial glow for legibility) and two buttons. **WHO WE ARE** is a ghost button that scrolls to `#who`. **TICKETS** is red and opens the Tickets page (`tickets.html`).
+   - In the center: the logo, the tagline (white text with a text shadow, on a soft dark radial glow for legibility) and two buttons. **CURRENT EVENT** is a ghost button that scrolls to `#events`. **TICKETS** is red and opens the Tickets page (`tickets.html`).
    - With 2 or more hero photos, the hero crossfades every 6 s (1.2 s fade) and shows indicator dots. With 1 photo it stays static and hides the dots.
-3. **Who we are** (`#who`): centered eyebrow, H2 "A movement, not just a party" and one paragraph. Max width 720px.
-4. **Artists** (`#artists`): an endless slider of portrait cards (4:5), full width, fading out at both edges.
+   - **Who we are** (`#who`) sits here, hidden unless it is switched on in /admin.
+3. **Current event** (`#events`)
+   - **Upcoming:** a sliding band repeating the word UPCOMING, then a large featured card (poster plus details, BUY TICKETS and DETAILS buttons). Any event dated today or later appears here, decided automatically.
+   - **Clicking any card opens the modal:** full poster (contain-fit, 70vh), tag, title, WHEN / WHERE / LINE-UP / HOSTED BY, description, BUY TICKETS and VIEW ON FACEBOOK (each shown only if its link is set). Close with the × button, a click on the backdrop, or Esc. Page scroll is locked while it's open.
+4. **Previous events** (`#previous`, background `#050505`)
+   - **Past events:** responsive grid (`minmax(300px, 1fr)`) of cards showing the whole poster (made for 3:4, 1080x1440; other shapes get a blurred copy around them), tag, date, name and venue. Hover lifts the card 4px and turns the border red.
+5. **Artists** (`#artists`): an endless slider of portrait cards (4:5), full width, fading out at both edges.
    - Drifts at 40px/s and loops (`slider.js`). Drag, swipe or trackpad-scroll to move it. It pauses on hover, on keyboard focus and while a pop-up is open, and doesn't drift for visitors who have "reduce motion" on.
    - Clicking a card grows it into an info card with the photo and bio; closing shrinks it back into the slider (`grow.js`). With "reduce motion" on, it simply opens and closes.
    - With only a few artists, the same artist can be on screen twice on wide monitors, because the row repeats to fill the width.
    - Dessita and Andrea have no photos yet, so they show a red patterned card. Add photos in /admin, under Artists.
-5. **Events** (`#events`, background `#050505`)
-   - **Upcoming:** a sliding band repeating the word UPCOMING, then a large featured card (poster plus details, BUY TICKETS and DETAILS buttons). Any event dated today or later appears here, decided automatically.
-   - **Past events:** responsive grid (`minmax(300px, 1fr)`) of cards showing the whole poster (made for 3:4, 1080x1440; other shapes get a blurred copy around them), tag, date, name and venue. Hover lifts the card 4px and turns the border red.
-   - **Clicking any card opens the modal:** full poster (contain-fit, 70vh), tag, title, WHEN / WHERE / LINE-UP / HOSTED BY, description, BUY TICKETS and VIEW ON FACEBOOK (each shown only if its link is set). Close with the × button, a click on the backdrop, or Esc. Page scroll is locked while it's open.
-6. **Contact** (`#contact`): email, phone, address, Instagram and Facebook icons, and a form with name, email and message. The form is **not connected to anything yet**: it only shows "SENT!" for 2 s.
-7. **Footer**: © 2026 on the left, "Breda & Eindhoven, Netherlands" on the right.
+6. **DJs** (`#djs`, background `#050505`): grid of the same cards, two per row on phones. Clicking one grows it into its info card.
+7. **FAQ** (`#faq`): questions that open when clicked.
+8. **Contact** (`#contact`): email, phone, address, Instagram and Facebook icons, and a form with name, email and message (see Contact form above).
+9. **Footer**: two short texts.
 
 ## Design tokens
 
@@ -132,7 +146,8 @@ Open http://localhost:8080/admin/ and click Login (no password locally).
 
 ## Open to-dos
 
-- [ ] Wire up the contact form (Formspree, Netlify Forms, or a mailto fallback).
+- [ ] Turn on form detection in Netlify so the contact form is received there.
+- [ ] Add photos and bios for the DJs, and check the FAQ answers.
 - [ ] Add photos for Dessita and Andrea, and replace Krisko's photo with a transparent-background cut-out (`cutout: true`).
 - [ ] Add 2–3 more hero photos so the crossfade turns on.
 - [ ] The B.N.R poster is a 3-tile Facebook image, so it looks small on its card. Replace it with the original single poster if available.

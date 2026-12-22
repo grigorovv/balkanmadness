@@ -28,6 +28,8 @@
     .pv-strip { display: flex; gap: 8px; justify-content: center; padding: 18px 24px 0; flex-wrap: wrap; }
     .pv-strip div { width: 72px; height: 48px; border-radius: 2px; background: #000 center/cover; opacity: .45; border: 1px solid transparent; }
     .pv-strip div.is-active { opacity: 1; border-color: #e0333f; }
+    .pv-page { position: relative; transform: translateZ(0); overflow: hidden; }
+    .pv-page a, .pv-page button, .pv-page input, .pv-page textarea { pointer-events: none; }
     .pv-empty { padding: 80px 24px; text-align: center; color: #6b6866; font: 14px Inter, sans-serif; }
   `, { raw: true });
 
@@ -36,9 +38,18 @@
   const html = (s) => h('div', { dangerouslySetInnerHTML: { __html: s } });
   const note = (live, text) => `<div class="pv-note"><span class="pv-dot${live ? ' pv-dot--live' : ''}"></span><span>${text}</span></div>`;
 
-  // Clubs as last saved, so event previews can show their club's map and tables.
+  // The rest of the site as last saved, so a preview can show the page around what is being edited.
   let clubs = [];
-  fetch('/content/venues.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { clubs = d.venues || []; }).catch(() => {});
+  const live = { site: null, home: '', tickets: '', events: [], artists: [], djs: [], faq: [] };
+  const get = (url) => fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(url); return r; });
+  const json = (name) => get(`/content/${name}.json`).then((r) => r.json());
+  const ready = Promise.all([
+    json('venues').then((d) => { clubs = d.venues || []; }),
+    json('site').then((d) => { live.site = d; }),
+    json('events').then((d) => { live.events = BM.prepareEvents(d.events || []); }),
+    ...['artists', 'djs', 'faq'].map((name) => json(name).then((d) => { live[name] = d[name] || []; })),
+    get('/tickets.html').then((r) => r.text()).then((t) => { live.tickets = t; }),
+  ].map((p) => p.catch(() => {}))).then(() => get('/index.html')).then((r) => r.text()).then((t) => { live.home = t; }).catch(() => {});
 
   // ---- Club: floor plan and directions ----
   CMS.registerPreviewTemplate('venues', createClass({
@@ -65,13 +76,13 @@
       const status = !ev.key
         ? note(false, 'Pick a date to see where this event appears')
         : ev.upcoming
-          ? note(true, '<b>Upcoming</b> · shown as the big featured card, with the TICKETS button')
-          : note(false, '<b>Past event</b> · shown in the Past events grid');
+          ? note(true, '<b>Current event</b> · shown as the big card, with the ticket button')
+          : note(false, '<b>Previous event</b> · shown in the Previous events grid');
       const card = ev.upcoming ? BM.upcomingHTML(ev, 0, img) : `<div class="past-grid">${BM.cardHTML(ev, 0, img)}</div>`;
       return html(`${status}
         <section class="section events">
           <div class="container">
-            <div class="eyebrow eyebrow--left">${ev.upcoming ? 'UPCOMING' : 'PAST EVENTS'}</div>
+            <div class="eyebrow eyebrow--left">${ev.upcoming ? 'CURRENT EVENT' : 'PREVIOUS EVENTS'}</div>
             ${card}
             <div class="eyebrow eyebrow--left pv-label">POP-UP WHEN CLICKED</div>
             <div class="modal__card pv-modal">${BM.modalHTML(ev, img, clubs.find((c) => c.id === ev.club))}</div>
@@ -81,78 +92,74 @@
     },
   }));
 
-  // ---- Artists: the whole artists section ----
-  CMS.registerPreviewTemplate('artists', createClass({
+  // ---- Artists and DJs: the whole section + every info card ----
+  const people = (key, kind, name) => createClass({
     render() {
-      const { artists = [] } = this.props.entry.get('data').toJS();
+      const list = this.props.entry.get('data').toJS()[key] || [];
       const img = imgResolver(this.props.getAsset);
-      const missing = artists.filter((a) => !a.img).length;
-      return html(`${note(true, `<b>Artist slider</b> · ${artists.length} artist${artists.length === 1 ? '' : 's'}${missing ? ` · ${missing} without a photo` : ''} · moves and loops on the site`)}
-        <section class="section artists">
-          <div class="section-head"><div class="eyebrow">THE LINEUP</div><h2 class="h2">Artists</h2></div>
-          <div class="crawl"><ul class="crawl__track">${artists.map((a, i) => BM.artistCardHTML(a, i, img)).join('')}</ul></div>
+      const missing = list.filter((a) => !a.img).length;
+      const cards = list.map((a, i) => BM.artistCardHTML(a, i, img, kind)).join('');
+      const text = (live.site || {})[key] || {};
+      return html(`${note(list.length > 0, `<b>${name}</b> · ${list.length}${missing ? ` · ${missing} without a photo` : ''}${list.length ? '' : ' · the section is hidden on the site'}`)}
+        <section class="section ${kind === 'dj' ? 'events' : 'artists'}">
+          <div class="section-head"><div class="eyebrow">${esc(text.eyebrow)}</div><h2 class="h2">${esc(text.title || name)}</h2></div>
+          ${kind === 'dj' ? `<ul class="dj-grid">${cards}</ul>` : `<div class="crawl"><ul class="crawl__track">${cards}</ul></div>`}
           <div class="eyebrow eyebrow--left pv-label">POP-UP WHEN CLICKED</div>
-          ${artists.map((a) => `<div class="modal__card artist-modal pv-modal">${BM.artistModalHTML(a, img)}</div>`).join('')}
+          ${list.map((a) => `<div class="modal__card artist-modal pv-modal">${BM.artistModalHTML(a, img, kind)}</div>`).join('')}
         </section>`);
+    },
+  });
+  CMS.registerPreviewTemplate('artists', people('artists', 'artist', 'Artists'));
+  CMS.registerPreviewTemplate('djs', people('djs', 'dj', 'DJs'));
+
+  // ---- FAQ ----
+  CMS.registerPreviewTemplate('faq', createClass({
+    render() {
+      const { faq = [] } = this.props.entry.get('data').toJS();
+      const text = (live.site || {}).faq || {};
+      return html(`${note(faq.length > 0, `<b>FAQ</b> · ${faq.length} question${faq.length === 1 ? '' : 's'}${faq.length ? ' · answers open when clicked' : ' · the section is hidden on the site'}`)}
+        <section class="section faq"><div class="section-head"><div class="eyebrow">${esc(text.eyebrow)}</div><h2 class="h2">${esc(text.title || 'FAQ')}</h2></div>
+        <div class="faq__list">${faq.map((f) => BM.faqHTML(f).replace('<details', '<details open')).join('')}</div></section>`);
     },
   }));
 
-  // ---- Page text: hero (with running slideshow), Who we are, Contact + footer ----
-  const ICON_IG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2f0ee" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1"/></svg>';
-  const ICON_FB = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f2f0ee" stroke-width="1.8"><path d="M15 8h-2c-1 0-1.5.6-1.5 1.7V12H15l-.4 3h-2.1v7h-3v-7H8v-3h1.5V9.4C9.5 6.8 11 5 13.3 5H15v3z"/></svg>';
-
+  // ---- Page text: the real home and Tickets pages (index.html, tickets.html), filled in with what is being typed ----
   CMS.registerPreviewTemplate('site', createClass({
     getInitialState() { return { slide: 0 }; },
-    componentDidMount() { this.timer = setInterval(() => this.setState((s) => ({ slide: s.slide + 1 })), 6000); },
+    componentDidMount() {
+      this.timer = setInterval(() => { if (this.photos > 1) this.setState((s) => ({ slide: s.slide + 1 })); }, 6000);
+      ready.then(() => this.forceUpdate());
+    },
     componentWillUnmount() { clearInterval(this.timer); },
     render() {
+      if (!live.home) return html('<div class="pv-empty">Loading the page…</div>');
       const s = this.props.entry.get('data').toJS();
       const img = imgResolver(this.props.getAsset);
+      const parse = (page) => {
+        const doc = new DOMParser().parseFromString(page, 'text/html');
+        BM.fillPage(doc, s, img);
+        doc.querySelectorAll('[src^="assets/"]').forEach((el) => el.setAttribute('src', `/${el.getAttribute('src')}`));
+        doc.querySelectorAll('input, textarea, button, a, summary').forEach((el) => el.setAttribute('tabindex', '-1'));
+        return doc;
+      };
       const images = (s.heroImages || []).map((x) => x && x.image).filter(Boolean);
+      this.photos = images.length;
       const cur = images.length ? this.state.slide % images.length : 0;
-      const slides = images.map((p, i) => `<div class="hero__slide${i === cur ? ' is-active' : ''}"><div class="hero__img" style="background-image:url('${esc(img(p))}')"></div><div class="hero__tint"></div><div class="hero__vignette"></div></div>`).join('');
-      const dots = images.length > 1 ? images.map((_, i) => `<span class="${i === cur ? 'is-active' : ''}"></span>`).join('') : '';
-      const strip = images.length > 1
-        ? `<div class="pv-strip">${images.map((p, i) => `<div class="${i === cur ? 'is-active' : ''}" style="background-image:url('${esc(img(p))}')"></div>`).join('')}</div>` : '';
-      const tel = String(s.phone || '').replace(/[^+\d]/g, '');
-      return html(`${note(true, `<b>Home page</b> · ${images.length > 1 ? `slideshow of ${images.length} photos, changes every 6 s` : images.length ? '1 hero photo (add another to start the slideshow)' : 'no hero photo yet'}`)}
-        <section class="hero">
-          <div class="hero__slides">${slides}</div>
-          <div class="hero__fade"></div>
-          <div class="hero__content">
-            <div class="hero__glow"></div>
-            <img class="hero__logo" src="/assets/logo.png" alt="BalkanMadness">
-            <p class="hero__tagline">${esc(s.tagline)}</p>
-            <div class="hero__ctas"><span class="btn btn--ghost">WHO WE ARE</span><span class="btn btn--red">TICKETS</span></div>
-          </div>
-          <div class="hero__dots">${dots}</div>
-        </section>
-        ${strip}
-        <section class="section who"><div class="who__inner">
-          <div class="eyebrow">WHO WE ARE</div>
-          <h2 class="h2">${esc(s.whoHeading)}</h2>
-          <p class="body-lg">${esc(s.whoText)}</p>
-        </div></section>
-        <section class="section contact"><div class="contact__inner">
-          <div class="contact__info">
-            <div class="eyebrow eyebrow--left">GET IN TOUCH</div>
-            <h2 class="h2">Book us, ask us,<br>find us</h2>
-            <p class="body">${esc(s.contactText)}</p>
-            <div class="contact__lines">
-              <a class="contact__email" href="mailto:${esc(s.email)}">${esc(s.email)}</a>
-              <a href="tel:${esc(tel)}">${esc(s.phone)}</a>
-              <div class="muted">${esc(s.address)}</div>
-            </div>
-            <div class="socials"><a href="${esc(s.instagram)}" target="_blank" rel="noopener">${ICON_IG}</a><a href="${esc(s.facebook)}" target="_blank" rel="noopener">${ICON_FB}</a></div>
-          </div>
-          <form class="contact__form" onsubmit="return false">
-            <input type="text" placeholder="Your name"><input type="email" placeholder="Your email">
-            <textarea rows="4" placeholder="Your message"></textarea>
-            <button type="button" class="btn btn--red btn--solid">SEND MESSAGE</button>
-          </form>
-        </div>
-        <footer class="footer"><div>© 2026 BalkanMadness. All rights reserved.</div><div>Breda &amp; Eindhoven, Netherlands</div></footer>
-        </section>`);
+      const absolute = (p) => (p ? `/${BM.siteImg(p)}` : '');   // pictures of the other sections, as saved
+      const home = parse(live.home);
+      BM.fillLists(home, s, live, absolute);
+      home.getElementById('upcomingTicker').innerHTML = `<span>${esc((s.events || {}).ticker)}</span>`.repeat(10);
+      home.getElementById('heroSlides').innerHTML = BM.heroSlidesHTML(images, img);
+      home.getElementById('heroDots').innerHTML = BM.heroDotsHTML(images.length);
+      ['heroSlides', 'heroDots'].forEach((id) => [...home.getElementById(id).children].forEach((el, i) => el.classList.toggle('is-active', i === cur)));
+      const sections = [...home.querySelectorAll('body > .nav, body > section')].map((el) => el.outerHTML).join('');
+      const tickets = parse(live.tickets), upcoming = live.events.filter((ev) => ev.upcoming);
+      tickets.getElementById('ticketList').innerHTML = upcoming.map((ev) => BM.ticketHTML(ev, absolute)).join('');
+      tickets.getElementById('ticketsEmpty').hidden = false;
+      return html(`${note(true, `<b>Home page</b> · ${images.length > 1 ? `slideshow of ${images.length} photos, changes every 6 s` : images.length ? '1 landing photo (add another to start the slideshow)' : 'no landing photo yet'}`)}
+        <div class="pv-page">${sections}</div>
+        ${note(true, '<b>Tickets page</b> · the last text shows only when there are no events')}
+        <div class="pv-page">${tickets.querySelector('main').outerHTML}</div>`);
     },
   }));
 })();

@@ -13,36 +13,38 @@
 <body>
 
 <nav class="nav">
-  <a href="./" class="nav__logo"><img src="assets/logo.png" alt="BalkanMadness"></a>
+  <a href="./" class="nav__logo"><img src="assets/logo.png" data-src="logo" alt="BalkanMadness"></a>
   <div class="nav__links" id="navLinks">
-    <a href="./#who">WHO WE ARE</a>
-    <a href="./#artists">ARTISTS</a>
-    <a href="./#events">EVENTS</a>
-    <a href="./#contact">CONTACT</a>
+    <a href="./#events" data-text="events.menu">CURRENT EVENT</a>
+    <a href="./#previous" data-text="previous.menu">PREVIOUS EVENTS</a>
+    <a href="./#artists" data-text="artists.menu">ARTISTS</a>
+    <a href="./#djs" data-text="djs.menu">DJS</a>
+    <a href="./#faq" data-text="faq.menu">FAQ</a>
+    <a href="./#contact" data-text="contact.menu">CONTACT</a>
   </div>
   <div class="nav__actions">
-    <a href="tickets.html" class="nav__tickets" aria-current="page">TICKETS</a>
+    <a href="tickets.html" class="nav__tickets" aria-current="page" data-text="ticketsButton">TICKETS</a>
     <button type="button" class="nav__menu" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </div>
 </nav>
 
 <main class="section tickets">
   <div class="section-head">
-    <div class="eyebrow">UPCOMING EVENTS</div>
-    <h1 class="h2">Tickets</h1>
+    <div class="eyebrow" data-text="ticketsPage.eyebrow">UPCOMING EVENTS</div>
+    <h1 class="h2" data-text="ticketsPage.title">Tickets</h1>
   </div>
   <div class="container">
     <div id="ticketList"></div>
     <div class="tickets__empty" id="ticketsEmpty" hidden>
-      <div class="tickets__empty-title">No tickets on sale right now</div>
-      <p class="body">Follow us on Instagram to hear about the next date.</p>
-      <a class="btn btn--red" href="https://www.instagram.com/balkanmadnessparty" target="_blank" rel="noopener" data-instagram>FOLLOW US</a>
+      <div class="tickets__empty-title" data-text="ticketsPage.emptyTitle">No tickets on sale right now</div>
+      <p class="body" data-text="ticketsPage.emptyText">Follow us on Instagram to hear about the next date.</p>
+      <a class="btn btn--red" href="https://www.instagram.com/balkanmadnessparty" target="_blank" rel="noopener" data-href="instagram" data-text="ticketsPage.emptyButton">FOLLOW US</a>
     </div>
     <p class="body tickets__empty" id="ticketsError" hidden>The events could not be loaded. Please refresh the page.</p>
   </div>
   <footer class="footer">
-    <div>© 2026 BalkanMadness. All rights reserved.</div>
-    <div>Breda &amp; Eindhoven, Netherlands</div>
+    <div data-text="footer.left">© 2026 BalkanMadness. All rights reserved.</div>
+    <div data-text="footer.right">Breda &amp; Eindhoven, Netherlands</div>
   </footer>
 </main>
 
