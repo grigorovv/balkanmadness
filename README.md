@@ -19,7 +19,7 @@ balkanmadness_site/
 ├── nav.js          ← phone menu in the top bar
 ├── slider.js       ← the endless artist slider
 ├── artist-modal.js ← grows the clicked artist card into its info card
-├── event-modal.js  ← event card: table reservations, starts the 3D view
+├── event-modal.js  ← event card: 3D/map switch and the reservation form that grows out of a table
 ├── club3d.js       ← 3D view of a club (three.js), built from its floor plan
 ├── reservations/google-sheet.gs ← script for the Google Sheet that receives reservations
 ├── admin/          ← the owners' editor (Decap CMS): config.yml, admin.css (dark skin), preview.js (live previews)
@@ -39,7 +39,7 @@ The file in `reference/` is a self-contained snapshot of the approved design. Tr
 The owners log in at `https://<site>/admin/` and get a simple editor with four sections:
 
 - **Events**: a grid of poster thumbnails, one entry per event. Click **+ Event** to add one, upload the poster, and the preview on the right shows the card exactly as on the site plus the pop-up visitors get when they click it. Pick the date in a calendar. An event becomes **Upcoming** (big featured card) automatically while its date is today or later, and moves to **Past events** the day after. Order doesn't matter: upcoming events are sorted soonest first, past events newest first. The Tickets page lists the same upcoming events, each with its own **Ticket link**.
-- **Clubs**: address, map position, drinks bundles and floor plan (room size, tables, stage, bar; positions in metres from the top left corner). Pick a club in an event and its card shows the map with Google Maps, Apple Maps and Waze buttons. If the club has a floor plan, the card also gets a 3D view, and a table map when **Table reservations open** is on.
+- **Clubs**: address, map position, drinks bundles and floor plan (room size, tables, stage, bar; positions in metres from the top left corner). Pick a club in an event and its card shows the map with Google Maps, Apple Maps and Waze buttons. If the club has a floor plan, the card also shows the room in 3D or as a map. With **Table reservations open** on, tapping a table opens the reservation form.
 - **Artists**: name, photo, bio, cut-out flag. Drag to reorder. The preview shows the whole artists section.
 - **Page text & contact**: the preview shows the hero (running the slideshow), Who we are and Contact. Fields: hero photos (2 or more turns on the slideshow), tagline, Who we are, contact intro, email, phone, address, socials.
 
@@ -52,7 +52,7 @@ Clicking **Publish** commits the change to the GitHub repo, and the host redeplo
 3. **Deploy → New deployment → Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy, approve access and copy the web app URL (ends in `/exec`).
 4. In `/admin`, open **Page text & contact**, paste it into **Reservations sheet link** and publish.
 
-Each request becomes a row with status "New". A table stays taken for that event until its status is set to **Cancelled**. "Anyone" lets visitors send a request and see which table numbers are taken; the sheet itself stays private. Without a link, the card shows the table map and asks people to email or call. On localhost, or with `?test` added to the site address, the form then runs in test mode and sends nothing.
+Each request becomes a row with status "New". A table stays taken for that event until its status is set to **Cancelled**. "Anyone" lets visitors send a request and see which table numbers are taken; the sheet itself stays private. Without a link, tapping a table asks people to email or call. On localhost, or with `?test` added to the site address, the form then runs in test mode and sends nothing.
 
 ### Testing the admin locally
 

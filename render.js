@@ -118,41 +118,43 @@ window.BM = (function () {
         <rect class="plan__hit" x="${t.x - 1.4}" y="${t.y - 1.4}" width="2.8" height="2.8"/>
         ${t.shape === 'square' ? `<rect class="plan__shape" x="${t.x - 1}" y="${t.y - 0.8}" width="2" height="1.6" rx=".2"/>` : `<circle class="plan__shape" cx="${+t.x}" cy="${+t.y}" r=".95"/>`}
         <text x="${+t.x}" y="${+t.y}">${esc(t.label)}</text></g>`).join('');
-    return `<svg class="plan" viewBox="-.1 -.1 ${W + 0.2} ${D + 0.2}" role="img" aria-label="Floor plan of ${esc(club.name)}. Tables can also be chosen from the list below.">
+    return `<svg class="plan" viewBox="-.1 -.1 ${W + 0.2} ${D + 0.2}" role="group" aria-label="Floor plan of ${esc(club.name)}">
       <rect class="plan__room" x="0" y="0" width="${W}" height="${D}" rx=".3"/>${items}${tables}</svg>`;
   }
 
-  function club3dHTML(club) {
-    return `<section class="club club-3d" data-3d>
-        <h3 class="club__title">See the club in 3D</h3>
-        <div class="club-3d__view"><button type="button" class="btn btn--outline btn--sm" data-3d-start>VIEW IN 3D</button></div>
-        <p class="club__hint">Drag to turn the room, pinch to zoom.${tablesOf(club).length ? ' Tap a table to select it.' : ''}</p>
+  // The club as a 3D room or a floor plan. With reservations open, every table opens reserveHTML (event-modal.js).
+  function clubViewHTML(club, reserve) {
+    return `<section class="club" data-club>
+        <h3 class="club__title">${reserve ? 'Reserve a table' : 'See the club'}</h3>
+        <div class="club__bar">
+          <p class="club__hint">${reserve ? 'Tap a table to book it.' : 'Drag to look around the room.'}</p>
+          <div class="switch"><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="map" aria-pressed="false">MAP</button></div>
+        </div>
+        <div class="club-3d" data-3d></div>
+        <div class="plan-wrap" data-map hidden>${floorPlanHTML(club)}</div>
       </section>`;
   }
 
-  function reserveHTML(club) {
-    const tables = tablesOf(club), bundles = (club.bundles || []).filter((b) => b && b.name);
-    const option = (t) => `<option value="${esc(t.label)}">${esc(t.label)}${t.seats ? ` · up to ${esc(t.seats)} people` : ''}${t.minSpend ? ` · min. spend ${euro(t.minSpend)}` : ''}</option>`;
-    const bundle = (name, includes, price, checked) => `<label class="bundle"><input type="radio" name="bundle" value="${esc(name)}"${checked ? ' checked' : ''}><span class="bundle__box"><b>${esc(name || 'No bundle')}</b><small>${esc(includes)}</small>${price ? `<em>${euro(price)}</em>` : ''}</span></label>`;
-    return `<section class="club" data-reserve>
-        <h3 class="club__title">Reserve a table</h3>
-        <div class="plan-wrap">${floorPlanHTML(club)}</div>
-        <div class="plan-legend"><span class="is-free">Available</span><span class="is-picked">Your table</span><span class="is-taken">Taken</span></div>
-        <form class="reserve" novalidate>
-          <label class="field field--wide">Table<select name="table" required><option value="">Choose on the map or here</option>${tables.map(option).join('')}</select></label>
-          ${bundles.length ? `<fieldset class="field--wide"><legend>Drinks bundle</legend><div class="bundles">${bundle('', 'Order at the table', 0, true)}${bundles.map((b) => bundle(b.name, b.includes, b.price)).join('')}</div></fieldset>` : ''}
-          <label class="field">Name<input name="name" autocomplete="name" maxlength="80" required></label>
-          <label class="field">Phone<input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
-          <label class="field">Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
-          <label class="field">Number of people<input name="guests" type="number" inputmode="numeric" min="1" max="99" required></label>
-          <label class="field field--wide">Anything we should know? (optional)<input name="notes" maxlength="300"></label>
-          <label class="reserve__trap" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
-          <label class="check field--wide" data-adult hidden><input type="checkbox" name="adult"> <span>Everyone drinking alcohol at our table is 18 or older.</span></label>
-          <p class="club__hint field--wide">This is a request. We contact you to confirm it, and you pay nothing here. We use your details only for this reservation.</p>
-          <button class="btn btn--red btn--solid btn--sm" type="submit">REQUEST RESERVATION</button>
-          <p class="reserve__msg field--wide" role="status"></p>
-        </form>
-      </section>`;
+  // What grows out of a tapped table. `contact` replaces the form while no Google Sheet is connected.
+  function reserveHTML(club, contact = '') {
+    const bundles = (club.bundles || []).filter((b) => b && b.name);
+    const bundle = (name, includes, price, checked) => `<label class="bundle"><input type="radio" name="bundle" value="${esc(name)}"${checked ? ' checked' : ''}><span class="bundle__box"><span><b>${esc(name || 'No bundle')}</b><small>${esc(includes)}</small></span>${price ? `<em>${euro(price)}</em>` : ''}</span></label>`;
+    return `<button type="button" class="modal__close" data-pop-close aria-label="Close">&times;</button>
+      <div class="table-pop__title" data-pop-title></div>
+      <p class="table-pop__info" data-pop-info></p>
+      ${contact || `<form class="reserve" novalidate>
+        ${bundles.length ? `<fieldset class="field--wide"><legend>Drinks bundle</legend><div class="bundles">${bundle('', 'Order at the table', 0, true)}${bundles.map((b) => bundle(b.name, b.includes, b.price)).join('')}</div></fieldset>` : ''}
+        <label class="field">Name<input name="name" autocomplete="name" maxlength="80" required></label>
+        <label class="field">Number of people<input name="guests" type="number" inputmode="numeric" min="1" max="99" required></label>
+        <label class="field">Phone<input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
+        <label class="field">Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <label class="field field--wide">Anything we should know? (optional)<input name="notes" maxlength="300"></label>
+        <label class="reserve__trap" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="check field--wide" data-adult hidden><input type="checkbox" name="adult"> <span>Everyone drinking alcohol at our table is 18 or older.</span></label>
+        <p class="reserve__msg field--wide" role="status"></p>
+        <button class="btn btn--red btn--solid btn--sm" type="submit">REQUEST RESERVATION</button>
+        <p class="club__hint field--wide">This is a request. We contact you to confirm it, and you pay nothing here. We use your details only for this reservation.</p>
+      </form>`}`;
   }
 
   function directionsHTML(club) {
@@ -172,7 +174,7 @@ window.BM = (function () {
   }
 
   // Contents of .modal__card (the event pop-up). `club` is the event's entry from content/venues, if one is chosen.
-  // The 3D view, reservations and directions only show for upcoming events; event-modal.js makes them work.
+  // The club view, reservations and directions only show for upcoming events; event-modal.js makes them work.
   function modalHTML(ev, img = siteImg, club = null) {
     const meta = (label, v) => (v ? `<div><div class="meta-label">${label}</div><div>${esc(v)}</div></div>` : '');
     const where = club ? meta('VENUE', club.name) + meta('LOCATION', club.address) : meta('WHERE', ev.venue);
@@ -190,11 +192,10 @@ window.BM = (function () {
           ${reserve ? '<button type="button" class="btn btn--outline btn--sm" data-goto-reserve>RESERVE A TABLE</button>' : ''}
           ${ev.fb ? `<a class="btn btn--outline-red btn--sm" href="${esc(ev.fb)}" target="_blank" rel="noopener">VIEW ON FACEBOOK</a>` : ''}
         </div>
-        ${layout ? club3dHTML(club) : ''}
-        ${reserve ? reserveHTML(club) : ''}
+        ${layout ? clubViewHTML(club, reserve) : ''}
         ${ev.upcoming && club ? directionsHTML(club) : ''}
       </div>`;
   }
 
-  return { esc, siteImg, prepareEvent, prepareEvents, heroSlidesHTML, heroDotsHTML, artistCardHTML, artistModalHTML, upcomingHTML, cardHTML, ticketHTML, modalHTML, floorPlanHTML, directionsHTML, hasLayout, tablesOf, itemsOf };
+  return { esc, siteImg, prepareEvent, prepareEvents, heroSlidesHTML, heroDotsHTML, artistCardHTML, artistModalHTML, upcomingHTML, cardHTML, ticketHTML, modalHTML, floorPlanHTML, reserveHTML, directionsHTML, hasLayout, tablesOf, itemsOf };
 })();

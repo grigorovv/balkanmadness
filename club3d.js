@@ -4,6 +4,7 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/exampl
 
 const RED = 0xe0333f;
 
+// onPick(label, button) runs when a table is tapped; without it the tables are only labelled.
 export function createClubView(box, club, { onPick }) {
   const W = +club.width, D = +club.depth, size = Math.max(W, D);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -59,11 +60,10 @@ export function createClubView(box, club, { onPick }) {
   const key = new THREE.DirectionalLight(0xffffff, 2.4);
   key.position.set(W * 0.4, size, D * 0.6);
   scene.add(key);
-  const spots = [[RED, -W / 4, -D / 5], [0x7a3cff, W / 4, -D / 5], [0xff6a3d, 0, D / 4]].map(([c, x, z]) => {
+  [[RED, -W / 4, -D / 5], [0x7a3cff, W / 4, -D / 5], [0xff6a3d, 0, D / 4]].forEach(([c, x, z]) => {
     const l = new THREE.PointLight(c, size * 7, size * 1.2);
     l.position.set(x, 4, z);
     scene.add(l);
-    return l;
   });
 
   // Stage, bar, dance floor…
@@ -117,34 +117,63 @@ export function createClubView(box, club, { onPick }) {
       const n = Math.min(Math.max(+t.seats || 4, 2), 8);
       for (let k = 0; k < n; k++) mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.45, 14), seat, Math.cos(k / n * Math.PI * 2) * 0.95, 0.225, Math.sin(k / n * Math.PI * 2) * 0.95, g);
     }
-    // Invisible, larger target so tables are easy to tap
-    const hit = mesh(new THREE.CylinderGeometry(1.3, 1.3, 1.4, 12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 0, 0.7, 0, g);
-    hit.userData.table = t.label;
-    tables.set(t.label, { topMat, hit });
-    label(t.label, g.position.x, 1.45, g.position.z, 0.75);
+    // A real button floats over each table, so it is easy to tap and works with a keyboard
+    const tag = document.createElement('button');
+    tag.type = 'button';
+    tag.className = 'table-tag';
+    tag.textContent = t.label;
+    if (onPick) {
+      tag.setAttribute('aria-label', `Reserve table ${t.label}`);
+      tag.addEventListener('click', () => onPick(t.label, tag));
+    } else { tag.classList.add('is-label'); tag.tabIndex = -1; }
+    box.append(tag);
+    tables.set(t.label, { topMat, tag, at: new THREE.Vector3(g.position.x, 0.9, g.position.z) });
   }
 
   let picked = '', taken = new Set();
   function paint() {
-    tables.forEach(({ topMat }, name) => {
-      const on = name === picked;
-      topMat.color.set(on ? RED : taken.has(name) ? 0x3a3637 : 0xd9d2cc);
+    tables.forEach(({ topMat, tag }, name) => {
+      const on = name === picked, gone = taken.has(name);
+      topMat.color.set(on ? RED : gone ? 0x3a3637 : 0xd9d2cc);
       topMat.emissive.set(on ? RED : 0x000000);
+      tag.classList.toggle('is-picked', on);
+      if (onPick) { tag.disabled = gone; tag.title = gone ? 'Taken' : ''; }
     });
   }
 
-  // Camera: from the entrance side, looking at the stage. Turns slowly until someone takes over.
   // A plain mouse wheel keeps scrolling the page; pinching on a trackpad (sent as ctrl + wheel) zooms the room.
   canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.stopImmediatePropagation(); }, { capture: true });
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.enablePan = false;
   controls.maxPolarAngle = Math.PI * 0.46;
-  controls.target.set(0, 0, D * 0.03);
-  controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  controls.autoRotateSpeed = 0.7;
-  controls.addEventListener('start', () => { controls.autoRotate = false; });
   canvas.style.touchAction = 'pan-y';   // on phones: sideways turns the room, up and down still scrolls the page
+
+  // Camera on the entrance side, looking at the stage, as close as it can be with the whole room in view.
+  const corners = [[-1, 0, -1], [1, 0, -1], [-1, 0, 1], [1, 0, 1], [-1, 3 / size, -1], [1, 3 / size, -1]]
+    .map(([x, y, z]) => new THREE.Vector3(x * (W / 2 + 0.3), y * size, z * (D / 2 + 0.3)));
+  let angle = 0, height = 0, dist = 0;
+  const place = (a) => {
+    camera.position.set(Math.sin(a) * Math.cos(height), Math.sin(height), Math.cos(a) * Math.cos(height)).multiplyScalar(dist).add(controls.target);
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+  };
+  function fit() {
+    const narrow = camera.aspect < 1.2;
+    angle = narrow ? 0.05 : 0.35;
+    height = narrow ? 1.2 : 0.85;
+    controls.target.set(0, 0, 0);
+    for (dist = size * 0.5; dist < size * 5; dist *= 1.03) {
+      place(angle);
+      if (corners.every((c) => { const p = c.clone().project(camera); return Math.abs(p.x) < 0.95 && Math.abs(p.y) < 0.92; })) break;
+    }
+    controls.minDistance = size * 0.35;
+    controls.maxDistance = dist * 1.5;
+  }
+
+  // Swings into place once, then stays still so the tables are easy to hit.
+  let swing = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1, swingFrom = 0;
+  controls.addEventListener('start', () => { swing = 0; });
 
   let framed = false;
   function resize() {
@@ -153,43 +182,33 @@ export function createClubView(box, club, { onPick }) {
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    if (!framed) {
-      const dist = size * Math.max(1.16, 1.55 / camera.aspect);
-      camera.position.set(dist * 0.35, dist * 0.68, dist * 0.72);
-      controls.minDistance = size * 0.35;
-      controls.maxDistance = dist * 1.5;
-      framed = true;
-    }
+    if (!framed) { fit(); framed = true; }
   }
   const sizeWatch = new ResizeObserver(resize);
   sizeWatch.observe(box);
   resize();
 
-  // A tap (not a drag) on a table picks it
-  let down = null;
-  const ray = new THREE.Raycaster();
-  canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    const r = canvas.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
-    const found = ray.intersectObjects([...tables.values()].map((t) => t.hit))[0];
-    if (found) onPick(found.object.userData.table);
-  });
-
   // Only draws while visible
   let frame = 0;
   const draw = (ms) => {
     frame = requestAnimationFrame(draw);
-    if (controls.autoRotate) spots.forEach((l, k) => { l.intensity = size * (7 + 2.5 * Math.sin(ms / 900 + k * 2)); });
-    controls.update();
+    if (swing) {
+      swingFrom = swingFrom || ms;
+      const left = 1 - Math.min(1, (ms - swingFrom) / 1600);
+      place(angle + 0.7 * left ** 3);
+      if (!left) swing = 0;
+    } else controls.update();
+    const w = box.clientWidth, h = box.clientHeight, p = new THREE.Vector3();
+    tables.forEach(({ tag, at }) => {
+      p.copy(at).project(camera);
+      tag.style.transform = `translate(${((p.x + 1) / 2 * w).toFixed(1)}px, ${((1 - p.y) / 2 * h).toFixed(1)}px)`;
+    });
     renderer.render(scene, camera);
   };
   const seen = new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) frame = requestAnimationFrame(draw); });
   seen.observe(box);
 
   return {
-    camera, scene,
     select(name) { picked = name; paint(); },
     setTaken(set) { taken = set; paint(); },
     dispose() {
@@ -202,6 +221,7 @@ export function createClubView(box, club, { onPick }) {
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
+      tables.forEach(({ tag }) => tag.remove());
     },
   };
 }

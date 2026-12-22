@@ -20,6 +20,9 @@
     .pv-label { margin: 56px 0 18px; }
     .pv-modal { margin: 0 auto; max-width: 1000px; }
     .pv-modal .modal__close { display: none; }
+    .pv-modal [data-3d], .pv-modal .switch { display: none; }
+    .pv-modal [data-map][hidden] { display: block; }
+    .table-pop__card.pv-pop { position: static; width: auto; max-width: 440px; max-height: none; }
     .pv-modal .modal__poster { height: 60vh; }
     .pv-strip { display: flex; gap: 8px; justify-content: center; padding: 18px 24px 0; flex-wrap: wrap; }
     .pv-strip div { width: 72px; height: 48px; border-radius: 2px; background: #000 center/cover; opacity: .45; border: 1px solid transparent; }
@@ -45,6 +48,7 @@
         <section class="section events"><div class="container"><div class="modal__card pv-modal"><div class="modal__body">
           <div class="modal__title">${esc(club.name)}</div>
           ${plan ? BM.floorPlanHTML(club) : ''}
+          ${plan && n ? `<div class="eyebrow eyebrow--left pv-label">WHEN A TABLE IS TAPPED</div><div class="table-pop__card pv-pop">${BM.reserveHTML(club)}</div>` : ''}
           ${BM.directionsHTML(club)}
         </div></div></div></section>`);
     },
