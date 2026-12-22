@@ -60,7 +60,7 @@ Open http://localhost:8080/admin/ and click Login (no password locally).
 ## Page structure (top → bottom)
 
 1. **Nav** (`.nav`) is `position: fixed` and stays visible the whole time. It has no hard edge: the background is a gradient from `rgba(10,10,10,.92)` to transparent. It holds the logo on the left and four links on the right (WHO WE ARE, ARTISTS, EVENTS, CONTACT), which smooth-scroll to their sections. Every section has `scroll-margin-top: 70px` so its heading isn't hidden behind the nav.
-   - On phones (up to 760px) it becomes a floating rounded bar with the logo, a red TICKETS button and a menu button.
+   - On phones (up to 760px) it becomes a floating rounded bar with the logo, a red TICKETS button and a menu button. The menu opens over the whole screen, growing out of that button (`nav.js`).
 2. **Hero** (`.hero`) fills the full viewport height, with a minimum of 640px.
    - Background photo treatment: `grayscale(.3) brightness(1.15) contrast(1.05)`, a red `soft-light` tint at 40% opacity, and a radial vignette.
    - The bottom fades fully into `#0a0a0a`, so there is no seam with the next section.
