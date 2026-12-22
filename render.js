@@ -37,13 +37,24 @@ window.BM = (function () {
   }
   const heroDotsHTML = (n) => (n > 1 ? Array.from({ length: n }, (_, i) => `<span class="${i === 0 ? 'is-active' : ''}"></span>`).join('') : '');
 
-  function artistHTML(a, i, img = siteImg) {
-    const reverse = i % 2 === 1;
-    const photo = a.img
-      ? `<div class="artist__photo"><div class="artist__img${a.cutout ? ' artist__img--cutout' : ''}" role="img" aria-label="${esc(a.name)}" style="${bg(a.img, img)}"></div></div>`
-      : `<div class="artist__photo artist__photo--placeholder"><span>photo: ${esc(a.name)}</span></div>`;
-    return `<div class="artist${reverse ? ' artist--reverse' : ''}" data-dir="${reverse ? 1 : -1}">${photo}
-        <div class="artist__text"><div class="artist__name">${esc(a.name)}</div><div class="rule"></div><p class="body">${esc(a.bio)}</p></div></div>`;
+  const artistPhotoHTML = (a, img) => (a.img
+    ? `<span class="artist-card__img${a.cutout ? ' artist-card__img--cutout' : ''}" style="${bg(a.img, img)}"></span>`
+    : '<span class="artist-card__img artist-card__img--empty"></span>');
+
+  // One card in the artist slider. Clicking it grows it into artistModalHTML (artist-modal.js).
+  function artistCardHTML(a, i, img = siteImg) {
+    return `<li class="crawl__item"><button type="button" class="artist-card" data-artist="${i}" aria-haspopup="dialog">${artistPhotoHTML(a, img)}<span class="artist-card__name">${esc(a.name)}</span></button></li>`;
+  }
+
+  // Contents of .modal__card.artist-modal. The photo has the same 4:5 crop as the slider card.
+  function artistModalHTML(a, img = siteImg) {
+    return `<button class="modal__close" data-close aria-label="Close">&times;</button>
+      <div class="artist-modal__photo">${artistPhotoHTML(a, img)}</div>
+      <div class="modal__body">
+        <div class="tag">ARTIST</div>
+        <div class="modal__title">${esc(a.name)}</div>
+        <p class="body">${esc(a.bio)}</p>
+      </div>`;
   }
 
   function upcomingHTML(ev, idx, img = siteImg) {
@@ -70,6 +81,22 @@ window.BM = (function () {
         </div>`;
   }
 
+  // One event on the Tickets page.
+  function ticketHTML(ev, img = siteImg) {
+    return `<article class="upcoming ticket">
+          <div class="upcoming__poster" role="img" aria-label="${esc(ev.name)}" style="${bg(ev.image, img)};background-position:${esc(ev.pos)}"></div>
+          <div class="upcoming__body">
+            <div class="upcoming__date">${esc(ev.dateLong)}</div>
+            <h2 class="upcoming__title">${esc(ev.name)}</h2>
+            <div class="upcoming__venue">${esc(ev.venue)}</div>
+            ${ev.lineup ? `<div class="upcoming__lineup">Line-up: ${esc(ev.lineup)}</div>` : ''}
+            <div class="upcoming__actions">${ev.tickets
+              ? `<a class="btn btn--red" href="${esc(ev.tickets)}" target="_blank" rel="noopener" aria-label="Buy tickets for ${esc(ev.name)}">BUY TICKETS</a>`
+              : '<span class="ticket__soon">TICKETS COMING SOON</span>'}</div>
+          </div>
+        </article>`;
+  }
+
   // Contents of .modal__card (the event pop-up).
   function modalHTML(ev, img = siteImg) {
     const meta = (label, v) => (v ? `<div><div class="meta-label">${label}</div><div>${esc(v)}</div></div>` : '');
@@ -87,5 +114,5 @@ window.BM = (function () {
       </div>`;
   }
 
-  return { esc, siteImg, prepareEvent, prepareEvents, heroSlidesHTML, heroDotsHTML, artistHTML, upcomingHTML, cardHTML, modalHTML };
+  return { esc, siteImg, prepareEvent, prepareEvents, heroSlidesHTML, heroDotsHTML, artistCardHTML, artistModalHTML, upcomingHTML, cardHTML, ticketHTML, modalHTML };
 })();

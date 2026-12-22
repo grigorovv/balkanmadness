@@ -14,11 +14,15 @@
 
 <nav class="nav">
   <a href="#top" class="nav__logo"><img src="assets/logo.png" alt="BalkanMadness"></a>
-  <div class="nav__links">
+  <div class="nav__links" id="navLinks">
     <a href="#who">WHO WE ARE</a>
     <a href="#artists">ARTISTS</a>
     <a href="#events">EVENTS</a>
     <a href="#contact">CONTACT</a>
+  </div>
+  <div class="nav__actions">
+    <a href="tickets.html" class="nav__tickets">TICKETS</a>
+    <button type="button" class="nav__menu" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </div>
 </nav>
 
@@ -31,7 +35,7 @@
     <p class="hero__tagline" id="heroTagline">Bringing the Balkans' biggest sounds to the Netherlands — parties and concerts that don't hold back.</p>
     <div class="hero__ctas">
       <a href="#who" class="btn btn--ghost">WHO WE ARE</a>
-      <a href="https://weeztix.shop/zadm76kb" target="_blank" rel="noopener" class="btn btn--red" id="heroTickets">TICKETS</a>
+      <a href="tickets.html" class="btn btn--red">TICKETS</a>
     </div>
   </div>
   <div class="hero__dots" id="heroDots"></div>
@@ -50,7 +54,9 @@
     <div class="eyebrow">THE LINEUP</div>
     <h2 class="h2">Artists</h2>
   </div>
-  <div id="artistList"></div>
+  <div class="crawl" id="artistSlider">
+    <ul class="crawl__track" id="artistList"></ul>
+  </div>
 </section>
 
 <section class="section events" id="events">
@@ -106,7 +112,10 @@
   <div class="modal__card" role="dialog" aria-modal="true" id="modalCard"></div>
 </div>
 
+<script src="nav.js"></script>
 <script src="render.js"></script>
+<script src="slider.js"></script>
+<script src="artist-modal.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

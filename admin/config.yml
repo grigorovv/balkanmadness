@@ -56,7 +56,7 @@ collections:
       - { label: Line-up, name: lineup, widget: string, required: false }
       - { label: Hosted by, name: hosts, widget: string, required: false }
       - { label: Description, name: description, widget: text }
-      - { label: Ticket link, name: tickets, widget: string, required: false, hint: "Leave empty to hide the GET TICKETS button" }
+      - { label: Ticket link, name: tickets, widget: string, required: false, hint: "The seller's page for this event (e.g. Weeztix). Opens from BUY TICKETS on the Tickets page and GET TICKETS on the home page. Leave empty if tickets are not on sale yet." }
       - { label: Facebook event link, name: fb, widget: string, required: false }
 
   - name: artists
@@ -71,7 +71,7 @@ collections:
             widget: list
             label_singular: artist
             summary: "{{fields.name}}"
-            hint: Drag to reorder. Photos alternate left / right automatically.
+            hint: Drag to reorder. Cards appear in the slider in this order. Portrait photos (4:5) fit best.
             fields:
               - { label: Name, name: name, widget: string }
               - { label: Photo, name: img, widget: image, required: false, choose_url: false }
@@ -94,7 +94,6 @@ collections:
             fields:
               - { label: Photo, name: image, widget: image, choose_url: false }
           - { label: Hero tagline, name: tagline, widget: text }
-          - { label: Hero TICKETS button link, name: ticketsUrl, widget: string, required: false, hint: "Leave empty to use the ticket link of the next upcoming event" }
           - { label: "Who we are — heading", name: whoHeading, widget: string }
           - { label: "Who we are — text", name: whoText, widget: text }
           - { label: Contact intro text, name: contactText, widget: text }

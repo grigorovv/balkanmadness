@@ -7,8 +7,10 @@
   CMS.registerPreviewStyle('/styles.css');
   CMS.registerPreviewStyle('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
   CMS.registerPreviewStyle(`
-    body { background: #0a0a0a; }
-    .artist { opacity: 1 !important; }
+    body { background-color: #0a0a0a; }
+    .crawl { overflow-x: auto; cursor: default; -webkit-mask-image: none; mask-image: none; }
+    .crawl__track { padding: 0 24px; }
+    .artist-modal.pv-modal { margin: 0 auto 24px; }
     .pv-note { position: sticky; top: 0; z-index: 50; display: flex; gap: 10px; align-items: center; padding: 12px 24px;
       background: rgba(5,5,5,.94); border-bottom: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(6px);
       font: 600 11px/1.4 Inter, sans-serif; letter-spacing: 2px; color: #9a9694; text-transform: uppercase; }
@@ -50,6 +52,7 @@
             ${card}
             <div class="eyebrow eyebrow--left pv-label">POP-UP WHEN CLICKED</div>
             <div class="modal__card pv-modal">${BM.modalHTML(ev, img)}</div>
+            ${ev.upcoming ? `<div class="eyebrow eyebrow--left pv-label">ON THE TICKETS PAGE</div>${BM.ticketHTML(ev, img)}` : ''}
           </div>
         </section>`);
     },
@@ -60,10 +63,13 @@
     render() {
       const { artists = [] } = this.props.entry.get('data').toJS();
       const img = imgResolver(this.props.getAsset);
-      return html(`${note(true, `<b>Artists section</b> · ${artists.length} artist${artists.length === 1 ? '' : 's'}, photos alternate left / right`)}
+      const missing = artists.filter((a) => !a.img).length;
+      return html(`${note(true, `<b>Artist slider</b> · ${artists.length} artist${artists.length === 1 ? '' : 's'}${missing ? ` · ${missing} without a photo` : ''} · moves and loops on the site`)}
         <section class="section artists">
           <div class="section-head"><div class="eyebrow">THE LINEUP</div><h2 class="h2">Artists</h2></div>
-          ${artists.map((a, i) => BM.artistHTML(a, i, img)).join('')}
+          <div class="crawl"><ul class="crawl__track">${artists.map((a, i) => BM.artistCardHTML(a, i, img)).join('')}</ul></div>
+          <div class="eyebrow eyebrow--left pv-label">POP-UP WHEN CLICKED</div>
+          ${artists.map((a) => `<div class="modal__card artist-modal pv-modal">${BM.artistModalHTML(a, img)}</div>`).join('')}
         </section>`);
     },
   }));

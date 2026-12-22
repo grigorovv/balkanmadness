@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets — BalkanMadness</title>
+<meta name="description" content="Tickets for upcoming BalkanMadness parties and concerts in the Netherlands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a href="./" class="nav__logo"><img src="assets/logo.png" alt="BalkanMadness"></a>
+  <div class="nav__links" id="navLinks">
+    <a href="./#who">WHO WE ARE</a>
+    <a href="./#artists">ARTISTS</a>
+    <a href="./#events">EVENTS</a>
+    <a href="./#contact">CONTACT</a>
+  </div>
+  <div class="nav__actions">
+    <a href="tickets.html" class="nav__tickets" aria-current="page">TICKETS</a>
+    <button type="button" class="nav__menu" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="section tickets">
+  <div class="section-head">
+    <div class="eyebrow">UPCOMING EVENTS</div>
+    <h1 class="h2">Tickets</h1>
+  </div>
+  <div class="container">
+    <div id="ticketList"></div>
+    <div class="tickets__empty" id="ticketsEmpty" hidden>
+      <div class="tickets__empty-title">No tickets on sale right now</div>
+      <p class="body">Follow us on Instagram to hear about the next date.</p>
+      <a class="btn btn--red" href="https://www.instagram.com/balkanmadnessparty" target="_blank" rel="noopener" data-instagram>FOLLOW US</a>
+    </div>
+    <p class="body tickets__empty" id="ticketsError" hidden>The events could not be loaded. Please refresh the page.</p>
+  </div>
+  <footer class="footer">
+    <div>© 2026 BalkanMadness. All rights reserved.</div>
+    <div>Breda &amp; Eindhoven, Netherlands</div>
+  </footer>
+</main>
+
+<script src="nav.js"></script>
+<script src="render.js"></script>
+<script src="tickets.js"></script>
+</body>
+</html>
