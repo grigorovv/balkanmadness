@@ -198,7 +198,7 @@ img { display: block; }
     padding: calc(96px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom)); background: var(--bg) var(--grain) 0 0/128px;
     visibility: hidden; clip-path: circle(0 at var(--menu-at)); transition: clip-path .45s cubic-bezier(.5,0,.3,1), visibility 0s .45s; }
   .nav.is-open .nav__links { visibility: visible; clip-path: circle(150vmax at var(--menu-at)); transition: clip-path .7s cubic-bezier(.5,0,.2,1), visibility 0s; }
-  .nav__links a { padding: min(18px, 2.4vh) 0; font-family: var(--display); font-size: min(17vw, 12vh, 84px); font-weight: 400; letter-spacing: 1px; line-height: 1; color: var(--ink-strong);
+  .nav__links a { padding: min(12px, 2.4vh) 0; font-family: var(--display); font-size: 36px; font-weight: 400; letter-spacing: 1px; line-height: 1; color: var(--ink-strong);
     opacity: 0; transform: translateY(36px); transition: opacity .2s, transform .2s, color .2s; }
   .nav__links a + a { border-top: 1px solid var(--line); }
   .nav.is-open .nav__links a { opacity: 1; transform: none; transition: opacity .45s, transform .6s cubic-bezier(.2,.8,.2,1), color .2s; transition-delay: calc(.2s + var(--i, 0) * .07s), calc(.2s + var(--i, 0) * .07s), 0s; }
