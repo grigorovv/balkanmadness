@@ -103,11 +103,11 @@ img { display: block; }
 
 /* Events */
 .events { padding: 80px 24px 100px; background: var(--bg-alt) var(--grain) 0 0/128px; border-top: 1px solid rgba(255,255,255,.06); }
-.ticker { margin: 0 -24px 32px; padding: 14px 0 10px; overflow: hidden; border: solid rgba(255,255,255,.08); border-width: 1px 0; }
+.ticker { margin: 0 -24px 32px; padding: 14px 0 10px; overflow: hidden; background: var(--red); }
 .ticker__track { display: flex; width: max-content; will-change: transform; animation: ticker 24s linear infinite; }
-.ticker span { display: flex; align-items: center; flex: none; font-family: var(--display); font-size: clamp(44px,5vw,64px); line-height: 1; letter-spacing: 2px; color: var(--ink-strong); }
-.ticker span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px var(--red); }
-.ticker span::after { content: ''; width: 9px; height: 9px; margin: 0 26px 5px; border-radius: 50%; background: var(--red); }
+.ticker span { display: flex; align-items: center; flex: none; font-family: var(--display); font-size: clamp(44px,5vw,64px); line-height: 1; letter-spacing: 2px; color: #fff; }
+.ticker span:nth-child(even) { color: #0a0a0a; }
+.ticker span::after { content: ''; width: 9px; height: 9px; margin: 0 26px 5px; border-radius: 50%; background: currentColor; }
 @keyframes ticker { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
 /* The owner wants the band to move for everyone; with Reduce Motion on it only goes slower */
 @media (prefers-reduced-motion: reduce) { .ticker__track { animation-duration: 45s; } }
