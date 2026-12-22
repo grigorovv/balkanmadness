@@ -98,6 +98,15 @@ window.BMEvent = function (card, ev, club, site) {
     c.style.top = `${Math.max(gap, Math.min(r.top + r.height / 2 - c.offsetHeight / 2, innerHeight - c.offsetHeight - gap))}px`;
   }
 
+  // Keeps the form inside the part of the screen that is really visible: on phones the keyboard
+  // and the browser's bars cover the rest, and buttons under them cannot be tapped.
+  function follow() {
+    const v = window.visualViewport;
+    if (!pop || pop.hidden) return;
+    if (v && v.scale < 1.05) { pop.style.top = `${v.offsetTop}px`; pop.style.height = `${v.height}px`; }
+    if (innerWidth > 760) place();
+  }
+
   // Runs the card from (or back to) a dot on the table.
   function grow(back) {
     if (anim) anim.cancel();
@@ -106,8 +115,10 @@ window.BMEvent = function (card, ev, club, site) {
     c.style.transformOrigin = `${x}px ${y}px`;
     const frames = [{ transform: 'scale(.04)', opacity: 0.2 }, { opacity: 1, offset: 0.35 }, { transform: 'none', opacity: 1 }];
     const timing = { duration: calm ? 1 : back ? 260 : 460, easing: back ? 'cubic-bezier(.4,0,.8,.4)' : 'cubic-bezier(.2,.9,.25,1)', fill: 'both' };
-    $('.table-pop__shade').animate([{ opacity: back ? 1 : 0 }, { opacity: back ? 0 : 1 }], { ...timing, easing: 'linear' });
+    const shade = $('.table-pop__shade').animate([{ opacity: back ? 1 : 0 }, { opacity: back ? 0 : 1 }], { ...timing, easing: 'linear' });
     anim = c.animate(back ? [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.65 }, { transform: 'scale(.04)', opacity: 0 }] : frames, timing);
+    // Leave nothing of the animation behind: a leftover transform can confuse taps in Safari.
+    if (!back) { const a = anim; a.finished.then(() => { a.cancel(); shade.cancel(); }, () => {}); }
     return anim;
   }
 
@@ -130,6 +141,7 @@ window.BMEvent = function (card, ev, club, site) {
     pop.hidden = false;
     $('.table-pop__card').scrollTop = 0;
     place();
+    follow();
     grow(false);
     $('.table-pop__card').focus({ preventScroll: true });
     document.getElementById('modal').inert = true;
@@ -199,14 +211,16 @@ window.BMEvent = function (card, ev, club, site) {
     if (e.key === 'Escape' && pop && !pop.hidden) { e.stopImmediatePropagation(); shut(); }   // closes the form, not the event
   };
   document.addEventListener('keydown', onKey, true);
-  const onResize = () => { if (pop && !pop.hidden && innerWidth > 760) place(); };
-  window.addEventListener('resize', onResize);
+  const view = window.visualViewport || window;
+  view.addEventListener('resize', follow);
+  view.addEventListener('scroll', follow);
 
   return () => {
     closed = true;
     near.disconnect();
     document.removeEventListener('keydown', onKey, true);
-    window.removeEventListener('resize', onResize);
+    view.removeEventListener('resize', follow);
+    view.removeEventListener('scroll', follow);
     if (view3d) view3d.dispose();
     if (pop) pop.remove();
     document.getElementById('modal').inert = false;

@@ -18,4 +18,13 @@
   });
   // Turning the phone or widening the window past the phone layout closes the menu.
   window.matchMedia('(max-width: 760px)').addEventListener('change', () => toggle(false));
+
+  // iPhone Safari can leave the page slightly shifted after the keyboard closes, so buttons in fixed
+  // bars and pop-ups are drawn in one place but tapped in another. A tiny scroll puts it right.
+  document.addEventListener('focusout', () => setTimeout(() => {
+    const el = document.activeElement;
+    if (!window.visualViewport || window.visualViewport.offsetTop < 1 || (el && el.matches('input, textarea, select'))) return;
+    window.scrollBy({ top: 1, behavior: 'instant' });
+    window.scrollBy({ top: -1, behavior: 'instant' });
+  }, 150));
 })();

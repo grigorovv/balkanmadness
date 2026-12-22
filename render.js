@@ -139,9 +139,11 @@ window.BM = (function () {
   function reserveHTML(club, contact = '') {
     const bundles = (club.bundles || []).filter((b) => b && b.name);
     const bundle = (name, includes, price, checked) => `<label class="bundle"><input type="radio" name="bundle" value="${esc(name)}"${checked ? ' checked' : ''}><span class="bundle__box"><span><b>${esc(name || 'No bundle')}</b><small>${esc(includes)}</small></span>${price ? `<em>${euro(price)}</em>` : ''}</span></label>`;
-    return `<button type="button" class="modal__close" data-pop-close aria-label="Close">&times;</button>
-      <div class="table-pop__title" data-pop-title></div>
-      <p class="table-pop__info" data-pop-info></p>
+    return `<div class="table-pop__head">
+        <button type="button" class="modal__close" data-pop-close aria-label="Close">&times;</button>
+        <div class="table-pop__title" data-pop-title></div>
+        <p class="table-pop__info" data-pop-info></p>
+      </div>
       ${contact || `<form class="reserve" novalidate>
         ${bundles.length ? `<fieldset class="field--wide"><legend>Drinks bundle</legend><div class="bundles">${bundle('', 'Order at the table', 0, true)}${bundles.map((b) => bundle(b.name, b.includes, b.price)).join('')}</div></fieldset>` : ''}
         <label class="field">Name<input name="name" autocomplete="name" maxlength="80" required></label>
@@ -173,6 +175,22 @@ window.BM = (function () {
       </section>`;
   }
 
+  // Poster plus the event's extra photos and videos. One picture stays a plain poster, more become a slider (gallery.js).
+  const isVideo = (path) => /\.(mp4|m4v|mov|webm)$/i.test(path);
+  function galleryHTML(ev, img) {
+    const files = [ev.image, ...(ev.media || []).map((m) => m && m.file)].filter(Boolean);
+    if (files.length < 2) return `<div class="modal__poster" style="${bg(ev.image, img)}"></div>`;
+    const slide = (f, i) => (isVideo(f)
+      ? `<div class="gallery__slide is-paused"><video src="${esc(img(f))}" muted loop playsinline preload="metadata" aria-label="${esc(ev.name)}, video ${i + 1}"></video><button type="button" class="gallery__sound" data-sound>SOUND ON</button></div>`
+      : `<div class="gallery__slide" role="img" aria-label="${esc(ev.name)}, photo ${i + 1}" style="${bg(f, img)}"></div>`);
+    return `<div class="gallery" data-gallery>
+        <div class="gallery__track modal__poster" tabindex="0" role="group" aria-label="Photos and videos">${files.map(slide).join('')}</div>
+        <button type="button" class="gallery__arrow" data-prev aria-label="Previous">&#8249;</button>
+        <button type="button" class="gallery__arrow gallery__arrow--next" data-next aria-label="Next">&#8250;</button>
+        <div class="gallery__dots">${files.map((_, i) => `<button type="button" data-slide aria-label="Show ${i + 1} of ${files.length}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+      </div>`;
+  }
+
   // Contents of .modal__card (the event pop-up). `club` is the event's entry from content/venues, if one is chosen.
   // The club view, reservations and directions only show for upcoming events; event-modal.js makes them work.
   function modalHTML(ev, img = siteImg, club = null) {
@@ -181,7 +199,7 @@ window.BM = (function () {
     const layout = ev.upcoming && hasLayout(club);
     const reserve = layout && ev.reservations && tablesOf(club).length > 0;
     return `<button class="modal__close" data-close aria-label="Close">&times;</button>
-      <div class="modal__poster" style="${bg(ev.image, img)}"></div>
+      ${galleryHTML(ev, img)}
       <div class="modal__body">
         <div class="tag">${esc(ev.tag)}</div>
         <div class="modal__title">${esc(ev.name)}</div>

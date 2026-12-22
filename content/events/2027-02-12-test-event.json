@@ -11,5 +11,13 @@
   "description": "This is a test event to see how an upcoming event looks on the site. It is not a real party.",
   "tickets": "https://example.com/",
   "club": "test-venue",
-  "reservations": true
+  "reservations": true,
+  "media": [
+    {
+      "file": "/assets/uploads/test-video.mp4"
+    },
+    {
+      "file": "/assets/hero-1.jpg"
+    }
+  ]
 }

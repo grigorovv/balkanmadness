@@ -37,6 +37,15 @@ collections:
       - { label: Date, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "DD MMM YYYY", time_format: false, picker_utc: true }
       - { label: Time, name: time, widget: string, required: false, hint: "e.g. 23:00–04:00 · from 23:00 · 20:00–23:00 (doors 19:00)" }
       - { label: Poster, name: image, widget: image, choose_url: false, hint: "JPG or WebP, ideally under 500 KB. Check the crop in the preview on the right." }
+      - label: More photos and videos
+        name: media
+        widget: list
+        required: false
+        label_singular: photo or video
+        summary: "{{fields.file}}"
+        hint: "Turns the picture in the event card into a slider: the poster first, then these in this order. Drag to reorder."
+        fields:
+          - { label: Photo or video, name: file, widget: file, choose_url: false, hint: "Photos: JPG or WebP. Videos: MP4, ideally under 20 MB and 30 seconds. Videos play without sound until someone turns it on." }
       - label: Poster crop
         name: pos
         widget: select

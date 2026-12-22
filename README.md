@@ -19,6 +19,7 @@ balkanmadness_site/
 ├── nav.js          ← phone menu in the top bar
 ├── slider.js       ← the endless artist slider
 ├── artist-modal.js ← grows the clicked artist card into its info card
+├── gallery.js      ← photo and video slider at the top of the event card
 ├── event-modal.js  ← event card: 3D/map switch and the reservation form that grows out of a table
 ├── club3d.js       ← 3D view of a club (three.js), built from its floor plan
 ├── reservations/google-sheet.gs ← script for the Google Sheet that receives reservations
@@ -38,7 +39,7 @@ The file in `reference/` is a self-contained snapshot of the approved design. Tr
 
 The owners log in at `https://<site>/admin/` and get a simple editor with four sections:
 
-- **Events**: a grid of poster thumbnails, one entry per event. Click **+ Event** to add one, upload the poster, and the preview on the right shows the card exactly as on the site plus the pop-up visitors get when they click it. Pick the date in a calendar. An event becomes **Upcoming** (big featured card) automatically while its date is today or later, and moves to **Past events** the day after. Order doesn't matter: upcoming events are sorted soonest first, past events newest first. The Tickets page lists the same upcoming events, each with its own **Ticket link**.
+- **Events**: a grid of poster thumbnails, one entry per event. Click **+ Event** to add one, upload the poster (and, if you like, more photos and videos for the slider in the event card), and the preview on the right shows the card exactly as on the site plus the pop-up visitors get when they click it. Pick the date in a calendar. An event becomes **Upcoming** (big featured card) automatically while its date is today or later, and moves to **Past events** the day after. Order doesn't matter: upcoming events are sorted soonest first, past events newest first. The Tickets page lists the same upcoming events, each with its own **Ticket link**.
 - **Clubs**: address, map position, drinks bundles and floor plan (room size, tables, stage, bar; positions in metres from the top left corner). Pick a club in an event and its card shows the map with Google Maps, Apple Maps and Waze buttons. If the club has a floor plan, the card also shows the room in 3D or as a map. With **Table reservations open** on, tapping a table opens the reservation form.
 - **Artists**: name, photo, bio, cut-out flag. Drag to reorder. The preview shows the whole artists section.
 - **Page text & contact**: the preview shows the hero (running the slideshow), Who we are and Contact. Fields: hero photos (2 or more turns on the slideshow), tagline, Who we are, contact intro, email, phone, address, socials.

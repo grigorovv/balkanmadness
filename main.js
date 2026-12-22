@@ -48,6 +48,7 @@
   let opener = null;
   const grow = BMGrow(modal, $('modalCard'));
   let artistOpen = false;
+  let stopGallery = null;
   let stopEvent = null;   // switches off the 3D view of an open event
   function openModal(html, label, artistCard) {
     opener = document.activeElement;
@@ -64,6 +65,7 @@
   function closeModal() {
     const hide = (cleanUp) => {
       modal.hidden = true;
+      if (stopGallery) { stopGallery(); stopGallery = null; }
       if (stopEvent) { stopEvent(); stopEvent = null; }
       document.body.style.overflow = '';
       if (cleanUp) cleanUp();
@@ -78,6 +80,7 @@
     if (card) { const ev = EVENTS[card.dataset.idx]; 
       const club = CLUBS.find((c) => c.id === ev.club);
       openModal(BM.modalHTML(ev, BM.siteImg, club), ev.name);
+      stopGallery = BMGallery($('modalCard'));
       if (ev.upcoming && club) stopEvent = BMEvent($('modalCard'), ev, club, SITE);
       return;
     }

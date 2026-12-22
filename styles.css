@@ -132,6 +132,21 @@ img { display: block; }
 .modal__close { position: absolute; top: 16px; right: 16px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(10,10,10,.7); color: var(--ink); font-size: 20px; cursor: pointer; }
 .modal__close:hover { border-color: var(--red); color: var(--red); }
 .modal__poster { height: 70vh; background: #000 center/contain no-repeat; }
+.gallery { position: relative; }
+.gallery__track { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.gallery__track::-webkit-scrollbar { display: none; }
+.gallery__slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; background: #000 center/contain no-repeat; }
+.gallery__slide video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+.gallery__slide.is-paused:has(video)::after { content: ''; position: absolute; top: 50%; left: 50%; width: 72px; height: 72px; margin: -36px; border-radius: 50%; background: rgba(10,10,10,.7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/44px no-repeat; pointer-events: none; }
+.gallery__sound { position: absolute; left: 16px; bottom: 16px; height: 36px; padding: 0 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(10,10,10,.7); color: #fff; font: 600 11px var(--sans); letter-spacing: 1px; cursor: pointer; }
+.gallery__arrow { position: absolute; top: 50%; left: 16px; width: 46px; height: 46px; margin-top: -23px; padding: 0 0 4px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: rgba(10,10,10,.7); color: #fff; font: 28px/1 var(--sans); cursor: pointer; }
+.gallery__arrow--next { left: auto; right: 16px; }
+.gallery__arrow:hover { border-color: var(--red); }
+.gallery__arrow:disabled { opacity: 0; pointer-events: none; }
+.gallery__dots { position: absolute; left: 50%; bottom: 8px; display: flex; transform: translateX(-50%); }
+.gallery__dots button { width: 22px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+.gallery__dots button::before { content: ''; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: rgba(255,255,255,.5); box-shadow: 0 0 4px rgba(0,0,0,.8); transition: background .2s, transform .2s; }
+.gallery__dots [aria-current=true]::before { background: var(--red); transform: scale(1.3); }
 .modal__body { padding: 32px 36px 40px; }
 .modal__title { font-family: var(--display); font-size: clamp(36px,5vw,56px); letter-spacing: 1px; color: var(--ink-strong); line-height: 1; margin: 14px 0 20px; }
 .modal__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 32px; margin-bottom: 24px; font-size: 15px; color: var(--ink); }
@@ -164,12 +179,15 @@ button.btn--outline { background: none; color: var(--ink); font-family: inherit;
 .table-tag.is-label { border-color: transparent; border-style: solid; color: #fff; cursor: default; pointer-events: none; }
 
 /* Reservation form that grows out of a table */
-.table-pop { position: fixed; inset: 0; z-index: 300; }
+.table-pop { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100dvh; z-index: 300; }
 .table-pop[hidden] { display: none; }
-.table-pop__shade { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
-.table-pop__card { position: absolute; width: 440px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 26px 26px 28px; border: 1px solid rgba(224,51,63,.6); border-radius: 14px; background: #0f0c0c; box-shadow: 0 24px 80px rgba(0,0,0,.7); }
+.table-pop__shade { position: absolute; inset: -100vh 0; background: rgba(0,0,0,.6); }
+.table-pop__card { position: absolute; width: 440px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 0 26px 28px; border: 1px solid rgba(224,51,63,.6); border-radius: 14px; background: #0f0c0c; box-shadow: 0 24px 80px rgba(0,0,0,.7); }
+/* Stays in view while the form scrolls, so the close button is always reachable */
+.table-pop__head { position: sticky; top: 0; z-index: 2; margin: 0 -26px 16px; padding: 24px 26px 12px; background: #0f0c0c; }
+.table-pop__head .modal__close { width: 44px; height: 44px; }
 .table-pop__title { padding-right: 50px; font-family: var(--display); font-size: 40px; letter-spacing: 1px; line-height: 1; color: var(--ink-strong); }
-.table-pop__info { margin: 8px 0 22px; font-size: 14px; color: var(--ink-muted); }
+.table-pop__info { margin: 8px 0 0; font-size: 14px; color: var(--ink-muted); }
 .table-pop a { color: var(--ink); text-decoration: underline; }
 
 .plan-wrap { padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: #0d0b0b; }
@@ -259,6 +277,8 @@ button.btn--outline { background: none; color: var(--ink); font-family: inherit;
   /* Floating bar: logo, tickets, menu */
   .nav { top: calc(12px + env(safe-area-inset-top)); left: 14px; right: 14px; padding: 9px 10px 9px 20px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: rgba(18,18,18,.95); box-shadow: 0 12px 32px rgba(0,0,0,.45); }
   .nav__logo img { height: 38px; }
+  .nav__logo, .nav__actions { position: relative; z-index: 1; transform: translateZ(0); }  /* always above the menu's own scroll layer */
+  .gallery__arrow { display: none; }
   .nav__actions { display: flex; align-items: center; gap: 8px; }
   .nav__tickets { display: flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: var(--red); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
   .nav__tickets:hover { background: var(--red-hover); color: #fff; }
@@ -290,7 +310,8 @@ button.btn--outline { background: none; color: var(--ink); font-family: inherit;
   .upcoming__body { padding: 28px 22px; }
   .modal__body { padding: 24px 22px 30px; }
   .modal__poster { height: 50vh; }
-  .table-pop__card { left: 12px !important; right: 12px; width: auto; padding: 22px 18px 24px; }
+  .table-pop__card { top: auto !important; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px !important; right: 12px; width: auto; max-height: calc(100% - 76px); padding: 0 18px 22px; }
+  .table-pop__head { margin: 0 -18px 12px; padding: 18px 18px 12px; }
   .plan-wrap { padding: 6px; }
   .club-3d, .plan-wrap { margin-left: -22px; margin-right: -22px; border-left: 0; border-right: 0; border-radius: 0; }
   .plan text { font-size: .72px; }

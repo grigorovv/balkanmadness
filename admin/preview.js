@@ -20,6 +20,7 @@
     .pv-label { margin: 56px 0 18px; }
     .pv-modal { margin: 0 auto; max-width: 1000px; }
     .pv-modal .modal__close { display: none; }
+    .pv-modal .gallery__arrow { display: none; }
     .pv-modal [data-3d], .pv-modal .switch { display: none; }
     .pv-modal [data-map][hidden] { display: block; }
     .table-pop__card.pv-pop { position: static; width: auto; max-width: 440px; max-height: none; }
