@@ -39,8 +39,7 @@
   BMSlider($('artistSlider'), () => !$('modal').hidden);
 
   // ---- Events ----
-  // The sliding UPCOMING band: two identical halves, so the loop has no visible seam (styles.css moves it).
-  $('upcomingTicker').innerHTML = '<span>UPCOMING</span>'.repeat(20);
+  BMTicker($('upcomingTicker'), 'UPCOMING');
   $('upcomingList').innerHTML = EVENTS.map((ev, i) => (ev.upcoming ? BM.upcomingHTML(ev, i) : '')).join('')
     || '<p class="body">New dates coming soon — follow us on Instagram and Facebook.</p>';
   $('pastList').innerHTML = EVENTS.map((ev, i) => (ev.upcoming ? '' : BM.cardHTML(ev, i))).join('');

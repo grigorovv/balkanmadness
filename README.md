@@ -18,6 +18,7 @@ balkanmadness_site/
 ├── tickets.html    ← Tickets page: upcoming events with BUY TICKETS links (tickets.js fills it)
 ├── nav.js          ← phone menu in the top bar
 ├── slider.js       ← the endless artist slider
+├── ticker.js       ← the sliding UPCOMING band
 ├── grow.js         ← grows a clicked artist or event card into its info card, and back
 ├── gallery.js      ← photo and video slider at the top of the event card
 ├── event-modal.js  ← event card: 3D/map switch and the reservation form that grows out of a table
