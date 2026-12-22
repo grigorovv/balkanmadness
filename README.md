@@ -140,7 +140,7 @@ All texts come from `content/site.json`; elements name their text with `data-tex
 - Tickets (B.N.R, 11 Dec 2026): https://weeztix.shop/zadm76kb
 - Facebook: https://www.facebook.com/profile.php?id=61557188572329
 - Instagram: https://www.instagram.com/balkanmadnessparty
-- Email: `balkanmadnesspartynetherlnads@gmail.com` (spelled "netherlnads", copied from the Facebook page; **check it is correct**)
+- Email: `balkanmadnesspartynetherlands@gmail.com`
 - Phone: +31 6 35629553 · Address: Vismarktstraat 20, 4811 WE Breda
 - The event data comes from the BalkanMadness Facebook page. The descriptions are short summaries written for the site.
 
